@@ -67,7 +67,7 @@ src/app.js      render…()       groups → the page
 
 ## How a search is read
 
-1. **Clean up.** Lower case, drop punctuation, turn `Pvt`/`Ltd`/`(P)`/`(I)` into the full words, glue or cut words that were split or run together.
+1. **Clean up.** Lower case, drop punctuation, turn `Pvt`/`Ltd`/`(P)`/`(I)` into the full words, glue or cut words that were split or run together, and drop filler (`The`, `M/s`, `Co.`, `and`) unless a company name really uses it.
 2. **Company number first.** If what was typed has digits, it is compared with every CIN: the whole number, the start of it, any part of it (a registration number, `RJ1988`), and, failing those, numbers one or two characters off.
 3. **Match each word** against the words used in company names:
    - the word as typed, or as the start of a word (so results appear while typing);
