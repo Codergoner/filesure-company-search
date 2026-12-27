@@ -13,7 +13,8 @@ reword anything.
     the call in full, and its output up to OUTPUT_LIMIT characters.
 
 Left out, and marked where it happens:
-  - the contents of private notes files outside this project (see PRIVATE_PATHS);
+  - anything read from or written to private files outside this project (see
+    PRIVATE_MARKERS): the call is listed, its contents and output are not;
   - context the app adds by itself around a message (account details, reminders);
   - images (screenshots are named, not embedded).
 """
@@ -23,8 +24,10 @@ import sys
 from pathlib import Path
 
 OUTPUT_LIMIT = 3000
-# Tool output read from these places is never copied into the export.
-PRIVATE_PATHS = ("/.claude/projects/", "/memory/")
+# A tool call that touches one of these is listed, but what it read or wrote is not
+# copied into the export: they are personal notes that have nothing to do with this project.
+PRIVATE_MARKERS = ("/.claude/projects/", "/memory/", "internship-tracker.md", "private-data scan", "personal-data scan")
+PRIVATE_NOTE = "[A private notes file outside this project. Its contents are left out of this export.]"
 FENCE = "````"
 
 
@@ -76,9 +79,15 @@ def describe_call(name, args):
     if name == "Bash" and "command" in args:
         if args.get("description"):
             lines.append(f"{args['description']}\n")
-        lines.append(fenced(args["command"], "bash"))
+        if is_private({"input": args}):
+            lines.append(PRIVATE_NOTE + "\n")
+        else:
+            lines.append(fenced(args["command"], "bash"))
     elif name in ("Write", "Edit") and "file_path" in args:
         lines.append(f"File: `{args['file_path']}`\n")
+        if is_private({"input": args}):
+            lines.append(PRIVATE_NOTE + "\n")
+            return "\n".join(lines)
         for key in ("content", "old_string", "new_string"):
             if key in args:
                 lines.append(f"{key}:\n")
@@ -92,7 +101,7 @@ def is_private(call):
     if not call:
         return False
     target = json.dumps(call.get("input", {}))
-    return call.get("name") == "Read" and all(part in target for part in PRIVATE_PATHS)
+    return any(marker in target for marker in PRIVATE_MARKERS)
 
 
 def convert(source):
@@ -112,10 +121,22 @@ def convert(source):
             continue
         record = json.loads(line)
         kind = record.get("type")
+        stamp = (record.get("timestamp") or "")[:16].replace("T", " ")
+
+        # A message typed while Claude was still working is stored as an attachment.
+        if kind == "attachment" and not record.get("isSidechain"):
+            attachment = record.get("attachment") or {}
+            typed = attachment.get("prompt")
+            if attachment.get("type") == "queued_command" and isinstance(typed, str) and not typed.lstrip().startswith("<"):
+                speaker(f"You ({stamp} UTC, sent while Claude was working)")
+                out.append(quote(typed))
+                counts["you"] += 1
+                last_speaker = None
+            continue
+
         if kind not in ("user", "assistant") or record.get("isSidechain"):
             continue
         content = (record.get("message") or {}).get("content")
-        stamp = (record.get("timestamp") or "")[:16].replace("T", " ")
 
         if kind == "assistant":
             for block in content or []:
@@ -137,7 +158,7 @@ def convert(source):
                 call = calls.get(block.get("tool_use_id"))
                 name = (call or {}).get("name", "tool")
                 if is_private(call):
-                    body, note = "[A private notes file outside this project. Its contents are left out of this export.]", ""
+                    body, note = PRIVATE_NOTE, ""
                 else:
                     body, images = text_of(block.get("content"))
                     body = strip_reminders(body)
@@ -155,6 +176,12 @@ def convert(source):
             first = body.splitlines()[0][:120]
             speaker("Claude")
             out.append(f"*[Instructions loaded by the app, not typed by the person: {first}…]*\n")
+            continue
+        origin = (record.get("origin") or {}).get("kind", "human")
+        if origin != "human":
+            # The app tells Claude when a background command finishes. Nobody typed this.
+            speaker("Claude")
+            out.append(f"*[Notice from the app, not typed by the person: {origin}]*\n")
             continue
         speaker(f"You ({stamp} UTC)" if stamp else "You")
         out.append(quote(body))
@@ -177,8 +204,8 @@ def main():
         f"- Replies from Claude: **{counts['claude']}**, in full.\n"
         f"- Tool calls Claude made (files written, commands run, pages checked): **{counts['tools']}**, each in full, "
         f"with up to {OUTPUT_LIMIT:,} characters of its output folded underneath.\n\n"
-        "Left out, and marked where it happens: the contents of a private notes file outside this project, "
-        "context the app adds around messages by itself (account details, reminders), and screenshots.\n"
+        "Left out, and marked where it happens: what was read from or written to my private notes files outside "
+        "this project, context the app adds around messages by itself (account details, reminders), and screenshots.\n"
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(header + body + "\n", encoding="utf-8")

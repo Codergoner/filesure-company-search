@@ -141,4 +141,6 @@ Needs Node 20 or newer for the tests. The page itself needs nothing installed.
 
 ## AI use
 
-This project was built with Claude Code. The full, unedited conversation is in [`ai-chats/`](ai-chats/).
+This project was built with Claude Code (desktop app). The whole conversation is in [`ai-chats/claude-code-session.md`](ai-chats/claude-code-session.md): every message typed and every reply in full, plus every file written and command run.
+
+Claude Code stores a session as raw JSON, so the Markdown is produced from that file by [`scripts/chat-to-markdown.py`](scripts/chat-to-markdown.py), which copies records out in order and rewords nothing. The raw file itself is not in the repository because it also holds private notes and account details from outside this project; the script leaves those out and marks each place it does.
