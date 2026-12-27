@@ -17,19 +17,23 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 | `Everline Foods` | A former name finds the company under the name it has today |
 | `U26441RJ1988PLC100137` | A company number finds exactly one company |
 | `u26441 rj 1988 plc 100187` | Lower case, spaces and one wrong digit still find it, marked as a close match |
-| `Manthan Logistics Private Limited` | Five different companies share this exact name; they are listed together so they can be told apart |
-| `bluepeak kerala` | A state typed into the box is offered as a filter instead |
+| `Manthan Logistics Private Limited` | Five different companies share this exact name; they are listed together, with a line saying what tells them apart |
+| `bluepeak trading` | Two companies with one name in one state: the shared state steps back, the dates that differ stand out |
+| `The Bluepeak Trading Co.` | Words that are not part of the name are ignored |
+| `bluepeak kerala`, `manthan logistics MH` | A state typed into the box, by name or by code, is offered as a filter instead |
 | `tata sons` | Nothing matches, and the page says what to try next |
 
 ## What it does
 
-- **Finds companies by name, former name or company number (CIN)**, with spelling mistakes, missing or extra spaces (`blue peak`, `bluepeaktrading`), short legal forms (`Pvt. Ltd.`, `(P) Ltd`, `(I)`), any letter case, and results while still typing.
-- **Tells similar companies apart.** 308 of the 600 companies share their exact name with at least one other company. The page prints each name once and lists every company registered under it below, with state, incorporation date, status, paid-up capital and CIN in fixed columns. If a search or a filter shows only some of the companies with a name, the page says so ("1 of the 5 companies with this name") and offers the rest.
+- **Finds companies by name, former name or company number (CIN)**, with spelling mistakes, missing or extra spaces (`blue peak`, `bluepeaktrading`), short legal forms (`Pvt. Ltd.`, `(P) Ltd`, `(I)`), filler such as `The`, `M/s` or `Co.`, any letter case, and results while still typing.
+- **Tells similar companies apart.** 308 of the 600 companies share their exact name with at least one other company. The page prints each name once and lists every company registered under it below, with state, incorporation date, status, paid-up capital and CIN in fixed columns. Under the name, one line says what actually differs ("Both are in West Bengal: go by the incorporation date"), and any fact the companies have in common is toned down so the eye lands on the ones that differ. If a search or a filter shows only some of the companies with a name, the page says so ("1 of the 5 companies with this name") and offers the rest.
 - **Filters by state and status.** Each choice shows how many matches it would give, so a filter never leads to a surprise empty page.
 - **Says clearly when nothing matches** and what to do: a suggested spelling, a company-number example, a reminder about former names. If the filters are what is hiding the matches, it says how many each filter is hiding and offers to drop it.
 - **Handles odd input:** nothing typed (the full list, A to Z), punctuation only, one or two digits, 120+ characters, pasted HTML. None of these breaks the layout or the search.
-- A search can be shared: the address bar always holds the current search and filters.
+- A search can be shared: the address bar and the tab title always hold the current search and filters. Clicking a filter, an example or a suggestion can be undone with the Back button; typing is not recorded letter by letter.
 - Works with a keyboard (`/` jumps to the search box, `Esc` clears it) and with a screen reader (result counts are announced; every fact has a label).
+- Follows the device's light or dark setting. On a laptop the column headings stay in view while scrolling, and a company number is shown in its six parts (`U15116 WB 1993 PTC 101096`) while still copying as one string.
+- Loads fast and locked down: the list and the code are fetched in parallel, nothing shifts as the page fills in, and a content security policy allows only this site's own files and its two web fonts.
 
 ## How it works
 
@@ -58,7 +62,7 @@ src/app.js      render…()       groups → the page
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
 | `src/format.js` | Dates, rupees in lakh and crore |
-| `tests/` | 35 tests that run against the real list |
+| `tests/` | 40 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
 
 ## How a search is read
@@ -77,7 +81,7 @@ Typo tolerance only starts when a word is not found as typed. A correctly spelt 
 
 ## How it was checked
 
-**Tests.** `node --test` runs 35 tests against the real list: exact names, typos, former names, company numbers, shared names, filters, nothing-found cases and odd input.
+**Tests.** `node --test` runs 40 tests, most against the real list: exact names, typos, former names, company numbers, shared names, filters, nothing-found cases and odd input.
 
 **Typo stress check.** `node scripts/typo-check.js` damages every company's name (drops a letter, swaps two, replaces one, doubles one) and searches for it:
 
@@ -96,7 +100,7 @@ Two of these numbers look low and are meant to be. Without the legal words, `Blu
 
 A search takes under 1 millisecond, so it runs on every keystroke with no delay.
 
-**In the browser.** Every state was opened and looked at, at phone (320 and 375 px), tablet (768 px) and laptop (1024, 1280, 1440 px) widths, with a check that nothing is wider than the screen.
+**In the browser.** Every state was opened and looked at, at phone (320 and 375 px), tablet (768 px) and laptop (1024, 1280, 1440 px) widths, in light and dark, with a check that nothing is wider than the screen and that the browser console stays clean. The same searches were then repeated on the live page.
 
 ## Problems found while building, and how
 
@@ -119,7 +123,7 @@ These came out of the checks above, not out of reading the code.
 - **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. This is the part that would change for the real register: with millions of companies the same reading and ranking rules would run on a server behind a proper index (trigram or a search engine), and the browser would only draw the results.
 - **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 800 lines, and every rule in them has a test.
 - **Group by name instead of a flat list.** With more than half the companies sharing a name, a flat list is the same line repeated. Grouping turns "which of these five is mine?" into reading down one column.
-- **Left out on purpose:** a detail page per company (the row already shows every field in the list), sorting options, dark mode, and accounts or saved searches.
+- **Left out on purpose:** a detail page per company (the row already shows every field in the list), sorting options, and accounts or saved searches.
 
 ## Run it
 

@@ -1,11 +1,12 @@
 // The page. It keeps a little state (what is typed, which filters are on),
 // asks the search engine for matches on every change, and draws them.
 //
-//   typing / filter click ─▶ update() ─▶ search() ─▶ render…()
-//                                 └────▶ address bar (so a search can be shared)
+//   typing ───────────────▶ update() ─▶ search() ─▶ render…()
+//   a click (filter, link) ▶ jump()  ──┘      └────▶ address bar (so a search can be
+//                                                     shared, and Back undoes a click)
 
 import { parseCsv } from './csv.js';
-import { buildIndex, search, groupByName, MAX_QUERY_LENGTH } from './search.js';
+import { buildIndex, search, groupByName, MAX_QUERY_LENGTH, CIN_SHAPE } from './search.js';
 import { formatDate, formatCapital, formatRupees, shorten, listWithOr } from './format.js';
 
 const DATA_URL = 'data/companies.csv';
@@ -91,29 +92,40 @@ function readAddress() {
   view.shown = PAGE_SIZE;
 }
 
-function writeAddress() {
+function writeAddress(remember) {
   const params = new URLSearchParams();
   if (view.query.trim()) params.set('q', view.query.trim());
   if (view.state) params.set('state', view.state);
   if (view.statuses.size) params.set('status', [...view.statuses].join(','));
   const text = params.toString();
-  history.replaceState(null, '', text ? `?${text}` : location.pathname);
+  const address = text ? `?${text}` : location.pathname;
+  const unchanged = address === location.search || (!text && !location.search);
+  if (remember && !unchanged) history.pushState(null, '', address);
+  else history.replaceState(null, '', address);
 }
 
 /** Change what is asked for, then redraw. The one way the page changes. */
-function update(changes) {
+function update(changes, { remember = false } = {}) {
   Object.assign(view, changes);
   if (!('shown' in changes)) view.shown = PAGE_SIZE;
   if (dom.query.value !== view.query) dom.query.value = view.query;
-  writeAddress();
+  writeAddress(remember);
   render();
 }
+
+/**
+ * The same, for a click that takes the person somewhere new (a filter, an
+ * example, a suggestion): it is remembered, so the Back button undoes it.
+ * Typing is not remembered letter by letter.
+ */
+const jump = (changes) => update(changes, { remember: true });
 
 /* ----------------------------------------------------------------- render */
 
 function render() {
   const result = search(index, view.query, { state: view.state, statuses: [...view.statuses] });
   const groups = groupByName(result.matches, index);
+  document.title = result.query ? `${shorten(result.query, 40)} - Company search` : 'Company search';
   renderField(result);
   renderFilters(result);
   renderSummary(result);
@@ -146,7 +158,7 @@ function buildFilters() {
       const statuses = new Set(view.statuses);
       if (input.checked) statuses.add(status);
       else statuses.delete(status);
-      update({ statuses });
+      jump({ statuses });
     });
     dom.statuses.append(
       el(
@@ -244,7 +256,7 @@ function filterHintNote(hint) {
     : isState
       ? `Show companies in ${hint.value}`
       : `Show ${hint.value} companies`;
-  const apply = () => update({ query: hint.query, ...(isState ? { state: hint.value } : { statuses: new Set([hint.value]) }) });
+  const apply = () => jump({ query: hint.query, ...(isState ? { state: hint.value } : { statuses: new Set([hint.value]) }) });
   return el(
     'p',
     { class: 'note' },
@@ -267,20 +279,29 @@ function renderList(result, groups) {
   if (!visible.length) dom.empty.replaceChildren(...(result.total ? hiddenByFilters(result) : nothingFound(result)));
 }
 
+const TWIN_FACTS = ['state', 'incorporated', 'status', 'capital'];
+
+/** In plain words: what is different between companies that share a name. */
+function tellApart(items) {
+  const values = (key) => new Set(items.map((item) => item.company[key]));
+  const both = items.length === 2;
+  if (values('state').size === items.length) return both ? 'They are in different states.' : 'Each is in a different state.';
+  if (values('incorporated').size < items.length) return 'Only the company number tells them all apart.';
+  if (values('state').size === 1) {
+    return `${both ? 'Both' : 'All'} are in ${items[0].company.state || 'the same state'}: go by the incorporation date.`;
+  }
+  return 'Some are in the same state: for those, go by the incorporation date.';
+}
+
 /** One registered name, and under it every company that uses it. */
 function renderGroup(group) {
   const hidden = group.sharedBy - group.items.length;
   let note = null;
   if (group.sharedBy > 1 && hidden === 0) {
-    note = el(
-      'p',
-      { class: 'group-note' },
-      el('strong', {}, `${group.sharedBy} companies share this name.`),
-      ' Compare the state and date, or check the company number.',
-    );
+    note = el('p', { class: 'group-note' }, el('strong', {}, `${group.sharedBy} companies share this name.`), ' ', tellApart(group.items));
   } else if (group.sharedBy > 1) {
     const showAll = () => {
-      update({ query: group.name, ...noFilters() });
+      jump({ query: group.name, ...noFilters() });
       window.scrollTo({ top: 0 });
     };
     note = el(
@@ -291,36 +312,58 @@ function renderGroup(group) {
       actionButton(`Show all ${group.sharedBy}`, showAll),
     );
   }
+  // A fact that is the same for every company in the group cannot tell them apart,
+  // so it is toned down and the eye goes to what differs.
+  const same = new Set(
+    group.items.length > 1 ? TWIN_FACTS.filter((key) => new Set(group.items.map((item) => item.company[key])).size === 1) : [],
+  );
   return el(
     'li',
     { class: group.sharedBy > 1 ? 'group is-shared' : 'group' },
     el('h2', { class: 'group-name' }, highlight(group.name, group.nameRanges)),
     note,
-    el('ul', { class: 'records' }, group.items.map(renderRecord)),
+    el('ul', { class: 'records' }, group.items.map((match) => renderRecord(match, same))),
   );
 }
 
 const fact = (className, label, value, title) =>
   el('span', { class: `fact ${className}`, title }, el('span', { class: 'fact-label' }, label, ' '), value);
 
-function renderRecord(match) {
+/**
+ * A company number in its six parts (listing, industry, state, year, type,
+ * registration number). On a wide screen a hair of space between the parts makes
+ * 21 characters readable; the text itself stays unbroken for copying.
+ */
+function renderCin(cin, range) {
+  if (!CIN_SHAPE.test(cin)) return highlight(cin, range ? [range] : []);
+  const cuts = [0, 6, 8, 12, 15, 21];
+  return cuts.slice(0, -1).map((start, i) => {
+    const end = cuts[i + 1];
+    const marked = range && range[0] < end && range[1] > start;
+    const ranges = marked ? [[Math.max(range[0], start) - start, Math.min(range[1], end) - start]] : [];
+    return el('span', { class: 'cin-part' }, highlight(cin.slice(start, end), ranges));
+  });
+}
+
+function renderRecord(match, same = new Set()) {
   const company = match.company;
+  const tone = (key) => (same.has(key) ? ' is-same' : '');
   return el(
     'li',
     { class: 'record' },
-    fact('fact-state', 'State', company.state || 'Not recorded'),
-    fact('fact-date', 'Incorporated', formatDate(company.incorporated)),
+    fact(`fact-state${tone('state')}`, 'State', company.state || 'Not recorded'),
+    fact(`fact-date${tone('incorporated')}`, 'Incorporated', formatDate(company.incorporated)),
     fact(
-      'fact-status',
+      `fact-status${tone('status')}`,
       'Status',
       el('span', { class: 'status' }, el('span', { class: `dot ${statusClass(company.status)}`, 'aria-hidden': 'true' }), company.status || 'Not recorded'),
     ),
-    fact('fact-capital', 'Paid-up capital', formatCapital(company.capital), `Paid-up capital ${formatRupees(company.capital)}`),
+    fact(`fact-capital${tone('capital')}`, 'Paid-up capital', formatCapital(company.capital), `Paid-up capital ${formatRupees(company.capital)}`),
     el(
       'span',
       { class: 'fact fact-cin' },
       el('span', { class: 'fact-label' }, 'CIN '),
-      el('code', { class: 'cin' }, highlight(company.cin, match.cinRange ? [match.cinRange] : [])),
+      el('code', { class: 'cin' }, renderCin(company.cin, match.cinRange)),
       el('button', { type: 'button', class: 'copy', 'data-cin': company.cin, 'aria-label': `Copy company number ${company.cin}` }, 'Copy'),
     ),
     company.formerName &&
@@ -337,13 +380,13 @@ function renderRecord(match) {
 function hiddenByFilters(result) {
   const actions = [];
   if (view.state && result.withoutState) {
-    actions.push(actionButton(`Search all states (${result.withoutState})`, () => update({ state: '' }), 'button'));
+    actions.push(actionButton(`Search all states (${result.withoutState})`, () => jump({ state: '' }), 'button'));
   }
   if (view.statuses.size && result.withoutStatus) {
-    actions.push(actionButton(`Search any status (${result.withoutStatus})`, () => update({ statuses: new Set() }), 'button'));
+    actions.push(actionButton(`Search any status (${result.withoutStatus})`, () => jump({ statuses: new Set() }), 'button'));
   }
   if (view.state && view.statuses.size) {
-    actions.push(actionButton(`Clear both filters (${result.total})`, () => update(noFilters()), 'button'));
+    actions.push(actionButton(`Clear both filters (${result.total})`, () => jump(noFilters()), 'button'));
   }
   return [
     el('p', {}, 'The filters are hiding every match. Loosen one to see them.'),
@@ -360,7 +403,7 @@ function nothingFound(result) {
         'li',
         {},
         'Did you mean ',
-        result.suggestions.map((word, i) => [i ? ', ' : '', actionButton(word, () => update({ query: word }))]),
+        result.suggestions.map((word, i) => [i ? ', ' : '', actionButton(word, () => jump({ query: word }))]),
         '?',
       ),
     );
@@ -368,7 +411,7 @@ function nothingFound(result) {
   steps.push(
     el('li', {}, 'Check the spelling, or type only the most unusual word of the name.'),
     el('li', {}, 'If the company was renamed, try the name it had before.'),
-    el('li', {}, 'Search by company number (CIN), for example ', actionButton(SAMPLE_NUMBER, () => update({ query: SAMPLE_NUMBER }), 'text-button is-code'), '.'),
+    el('li', {}, 'Search by company number (CIN), for example ', actionButton(SAMPLE_NUMBER, () => jump({ query: SAMPLE_NUMBER }), 'text-button is-code'), '.'),
   );
   const filtered = view.state !== '' || view.statuses.size > 0;
   return [
@@ -378,25 +421,12 @@ function nothingFound(result) {
       'div',
       { class: 'actions' },
       actionButton(`Browse all ${countOf(index.size)}`, () => {
-        update({ query: '', ...noFilters() });
+        jump({ query: '', ...noFilters() });
         dom.query.focus();
       }, 'button'),
       filtered && el('span', { class: 'aside' }, 'Clearing the filters will not help here: nothing matches in any state or status.'),
     ),
   ];
-}
-
-function renderExamples() {
-  const example = (query, className = 'text-button') => actionButton(query, () => update({ query }), className);
-  dom.examples.replaceChildren(
-    'Try a misspelt name like ',
-    example('blupeak tradng'),
-    ', a former name like ',
-    example('Everline Foods'),
-    ', or a company number like ',
-    example(SAMPLE_NUMBER, 'text-button is-code'),
-    '.',
-  );
 }
 
 /* ----------------------------------------------------------------- events */
@@ -415,8 +445,13 @@ function wireEvents() {
     update({ query: '' });
     dom.query.focus();
   });
-  dom.state.addEventListener('change', () => update({ state: dom.state.value }));
-  dom.clearFilters.addEventListener('click', () => update(noFilters()));
+  dom.state.addEventListener('change', () => jump({ state: dom.state.value }));
+  dom.clearFilters.addEventListener('click', () => jump(noFilters()));
+  // The example searches under the box are plain buttons in the HTML.
+  dom.examples.addEventListener('click', (event) => {
+    const example = event.target.closest('[data-query]');
+    if (example) jump({ query: example.dataset.query });
+  });
   dom.moreButton.addEventListener('click', () => update({ shown: view.shown + PAGE_SIZE }));
 
   // "/" jumps to the search box, as on most search pages.
@@ -473,8 +508,13 @@ function wireEvents() {
   narrow.addEventListener('change', setPrompt);
   setPrompt();
 
-  // A hairline under the search box once it is stuck to the top of the screen.
+  // The column headings stick just below the search box, however tall it is.
   const searchbar = dom.query.closest('.searchbar');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--bar-height', `${searchbar.offsetHeight}px`);
+  }).observe(searchbar);
+
+  // A hairline under the search box once it is stuck to the top of the screen.
   new IntersectionObserver(([entry]) => searchbar.classList.toggle('is-stuck', !entry.isIntersecting)).observe(
     document.querySelector('.masthead'),
   );
@@ -504,7 +544,6 @@ async function start() {
 
   if (!dom.statuses.children.length) {
     buildFilters();
-    renderExamples();
     wireEvents();
   }
   const typedWhileLoading = dom.query.value;

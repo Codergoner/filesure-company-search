@@ -227,6 +227,22 @@ test('a state or status typed into the box is offered as a filter', () => {
   assert.deepEqual(status.filterHints, [{ kind: 'status', value: 'Strike Off', query: '' }]);
 });
 
+test('a state can be named by its code or by part of its name', () => {
+  assert.deepEqual(search(index, 'manthan logistics MH').filterHints, [{ kind: 'state', value: 'Maharashtra', query: 'manthan logistics' }]);
+  assert.deepEqual(search(index, 'kaveriya bengal').filterHints, [{ kind: 'state', value: 'West Bengal', query: 'kaveriya' }]);
+  assert.deepEqual(search(index, 'kaveriya west').filterHints, [], '"west" alone is too little to go on');
+  assert.deepEqual(search(index, 'kaveriya foods').filterHints, [], 'no hint when every word matched');
+});
+
+test('words around a name that are not part of it are ignored', () => {
+  for (const typed of ['The Bluepeak Trading Co.', 'M/s. Bluepeak Trading and Company', 'Bluepeak Trading Private Limited Company']) {
+    const result = search(index, typed);
+    assert.equal(result.mode, 'match', typed);
+    assert.equal(result.matches[0].company.name, 'Bluepeak Trading Private Limited', typed);
+  }
+  assert.equal(search(index, 'the').mode, 'none', 'a search of only such words still means something');
+});
+
 test('odd input does not break anything', () => {
   for (const typed of ['', '   ', '!!!', '()', '<script>alert(1)</script>', '%%% &&&', '🙂🙂', 'a'.repeat(5000), '1', '00']) {
     const result = search(index, typed);

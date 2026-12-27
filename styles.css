@@ -26,8 +26,39 @@
   --font: 'Anek Latin', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
+  --line-strong: #b9bbcf;
+  --on-ink: #ffffff;
+  --on-ink-soft: #cfd0e2;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231b1d36' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
   --gutter: clamp(1rem, 4vw, 2.5rem);
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+/* The same page after dark: deep indigo paper, the same violet and marker, lifted
+   so text keeps at least the contrast it has in the light version. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #edecf8;
+    --ink-soft: #a7a9c6;
+    --paper: #121327;
+    --wash: #1b1c36;
+    --rule: #2d2f52;
+    --violet: #b7a4ff;
+    --violet-deep: #cfc2ff;
+    --violet-wash: #2a2556;
+    --marker: #6a5400;
+
+    --active: #3fcf8e;
+    --strike: #ff7a66;
+    --liquidation: #f2b23e;
+    --amalgamated: #98a0c4;
+
+    --line-strong: #4c4f7c;
+    --on-ink: #121327;
+    --on-ink-soft: #4a4d6e;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23edecf8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
 }
 
 *,
@@ -110,7 +141,7 @@ select {
   z-index: 30;
   padding: 0.5rem 0.875rem;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   border-radius: 6px;
 }
 
@@ -263,10 +294,8 @@ h1 {
   height: 2.5rem;
   max-width: 100%;
   padding: 0 2.25rem 0 0.75rem;
-  background: var(--paper)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231b1d36' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    no-repeat right 0.75rem center;
-  border: 1px solid #b9bbcf;
+  background: var(--paper) var(--chevron) no-repeat right 0.75rem center;
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   appearance: none;
   cursor: pointer;
@@ -294,6 +323,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  min-height: 2.5rem; /* holds the row open while the list loads, so nothing jumps */
 }
 
 .chip {
@@ -307,7 +337,7 @@ h1 {
   min-height: 2.5rem;
   padding: 0 0.75rem;
   background: var(--paper);
-  border: 1px solid #b9bbcf;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   white-space: nowrap;
   user-select: none;
@@ -320,7 +350,7 @@ h1 {
 .chip input:checked + .chip-face {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 600;
 }
 
@@ -336,7 +366,7 @@ h1 {
 }
 
 .chip input:checked + .chip-face .chip-count {
-  color: #cfd0e2;
+  color: var(--on-ink-soft);
 }
 
 .chip.is-empty .chip-face {
@@ -372,7 +402,7 @@ h1 {
 }
 
 .chip input:checked + .chip-face .dot {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--on-ink);
   outline-offset: 0;
 }
 
@@ -565,6 +595,13 @@ mark {
 .fact-label {
   font-size: 0.875rem;
   color: var(--ink-soft);
+}
+
+/* In a group of companies with one name, a fact they all share cannot tell them
+   apart. It steps back so the facts that differ stand out. */
+.fact.is-same {
+  color: var(--ink-soft);
+  font-weight: 400;
 }
 
 /* On a phone the state and status explain themselves; the labels would only add noise. */
@@ -784,15 +821,21 @@ mark {
   .record {
     display: grid;
     /* The narrowest these can be still fits the page at this breakpoint (62rem). */
-    grid-template-columns: minmax(7.5rem, 1.2fr) minmax(6.5rem, 0.9fr) minmax(10.25rem, 1.2fr) minmax(7rem, 0.9fr) 17.25rem;
+    grid-template-columns: minmax(7.5rem, 1.2fr) minmax(6.5rem, 0.9fr) minmax(10.25rem, 1.2fr) minmax(7rem, 0.9fr) 18.25rem;
     grid-template-areas: none;
     column-gap: 1.5rem;
     align-items: baseline;
   }
 
+  /* The headings follow you down the list, tucked under the search box. */
   .columns {
-    margin-top: 1.5rem;
-    padding-bottom: 0.5rem;
+    position: sticky;
+    top: var(--bar-height, 5.75rem);
+    z-index: 10;
+    margin-top: 1rem;
+    padding-block: 0.5rem;
+    background: var(--paper);
+    box-shadow: 0 1px 0 var(--rule);
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--ink-soft);
@@ -800,6 +843,15 @@ mark {
 
   .columns + .groups {
     margin-top: 0;
+  }
+
+  .columns + .groups > .group:first-child {
+    border-top: 0;
+  }
+
+  /* A hair of space between the six parts of a company number. */
+  .cin-part + .cin-part {
+    margin-left: 0.28em;
   }
 
   /* Keep the headings lined up with facts that sit inside a twin bracket. */
@@ -844,6 +896,14 @@ mark {
 
   .copy::after {
     inset: -0.25rem;
+  }
+}
+
+/* With a mouse, the row under the pointer is tinted so the eye can follow it across. */
+@media (min-width: 62rem) and (hover: hover) {
+  .record:hover {
+    background: var(--wash);
+    box-shadow: -0.5rem 0 0 var(--wash), 0.5rem 0 0 var(--wash); /* a little wider than the row, without moving it */
   }
 }
 

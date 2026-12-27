@@ -20,6 +20,13 @@ const FORMER_NAME_FACTOR = 0.95;
 // Words spread over the current and the former name rank below both.
 const ACROSS_NAMES_FACTOR = 0.9;
 
+// Words people put around a company name that are not part of it. They are dropped
+// from a search unless a company name really uses them.
+const NOISE_WORDS = new Set(['the', 'and', 'of', 'co', 'company', 'corp', 'corporation', 'inc', 'llp', 'messrs']);
+
+// U 63241 UP 2023 PTC 100000: listing, industry, state, year, company type, registration number.
+export const CIN_SHAPE = /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/;
+
 const hasDigit = (text) => /\d/.test(text);
 // A name as typed, minus case, dots and Pvt/Ltd, but keeping brackets: enough to
 // tell "Girnar Infra (India) Limited" from "Girnar Infra India Limited".
@@ -87,7 +94,9 @@ export function buildIndex(rows) {
   const nameCounts = new Map();
   const stateCounts = new Map();
   const statusCounts = new Map();
+  const stateCodes = new Map(); // "MH" → "Maharashtra", read off the company numbers
   for (const company of companies) {
+    if (CIN_SHAPE.test(company.cin) && company.state) stateCodes.set(company.cin.slice(6, 8).toLowerCase(), company.state);
     nameCounts.set(company.name, (nameCounts.get(company.name) ?? 0) + 1);
     if (company.state) stateCounts.set(company.state, (stateCounts.get(company.state) ?? 0) + 1);
     if (company.status) statusCounts.set(company.status, (statusCounts.get(company.status) ?? 0) + 1);
@@ -97,6 +106,7 @@ export function buildIndex(rows) {
     companies,
     words,
     nameCounts,
+    stateCodes,
     states: [...stateCounts.keys()].sort((a, b) => a.localeCompare(b)),
     statuses: [...statusCounts.keys()].sort((a, b) => statusCounts.get(b) - statusCounts.get(a) || a.localeCompare(b)),
     size: companies.length,
@@ -228,6 +238,10 @@ function parseQuery(index, text, loose = false) {
 
   let tokens = joinSplitWords(rawTokens, index.words);
   tokens = splitJoinedWords(tokens, index.words);
+
+  // "The Bluepeak Trading Co." is a search for Bluepeak Trading.
+  const meaningful = tokens.filter((token) => !NOISE_WORDS.has(token.norm) || startsAnyWord(token.norm, index.words));
+  if (meaningful.length) tokens = meaningful;
 
   const seen = new Set();
   const words = [];
@@ -513,16 +527,21 @@ function findRespellings(index, parsed, top) {
   return respellings;
 }
 
-/** A typed word that is really a state or a status ("bluepeak kerala"). */
-function findFilterHints(index, parsed) {
+/**
+ * A typed word that is really a state or a status: "bluepeak kerala",
+ * "manthan logistics MH", "kaveriya bengal", "struck off". Only words that
+ * matched no company name are considered.
+ */
+function findFilterHints(index, parsed, unmatched) {
+  const loose = new Set(unmatched.flatMap((typed) => tokenize(typed).map((token) => token.norm)));
   const norms = parsed.rawTokens.map((token) => token.norm);
   const hints = [];
   const tryPhrase = (kind, value, phrase) => {
-    if (!phrase.length || phrase.some((word) => index.words.has(word))) return false;
+    if (!phrase.length || !phrase.every((word) => loose.has(word))) return false;
     for (let i = 0; i + phrase.length <= norms.length; i++) {
       if (!phrase.every((word, k) => norms[i + k] === word)) continue;
       const rest = parsed.rawTokens
-        .filter((_, at) => at < i || at >= i + phrase.length)
+        .filter((token, at) => (at < i || at >= i + phrase.length) && !NOISE_WORDS.has(token.norm))
         .map((token) => token.typed)
         .join(' ');
       hints.push({ kind, value, query: rest });
@@ -532,7 +551,11 @@ function findFilterHints(index, parsed) {
   };
 
   for (const state of index.states) {
-    tryPhrase('state', state, tokenize(state).map((token) => token.norm));
+    const phrase = tokenize(state).map((token) => token.norm);
+    const codes = [...index.stateCodes].filter(([, name]) => name === state).map(([code]) => [code]);
+    // "Bengal" alone means West Bengal; "west" alone is too little to go on.
+    const parts = phrase.length > 1 ? phrase.filter((word) => word.length >= 5).map((word) => [word]) : [];
+    [phrase, ...parts, ...codes].some((variant) => tryPhrase('state', state, variant));
   }
   for (const status of index.statuses) {
     const phrase = tokenize(status).map((token) => token.norm);
@@ -644,7 +667,7 @@ export function search(index, query = '', filters = {}) {
     withoutStatus: ranked.filter(inState).length,
     respellings: mode === 'match' || mode === 'across' ? findRespellings(index, parsed, top) : [],
     unmatched,
-    filterHints: mode === 'none' || mode === 'partial' ? findFilterHints(index, parsed) : [],
+    filterHints: mode === 'none' || mode === 'partial' ? findFilterHints(index, parsed, unmatched) : [],
     suggestions: mode === 'none' ? findSuggestions(index, unmatched) : [],
   };
 }
