@@ -1,0 +1,144 @@
+# Company search
+
+A search page over 600 made-up Indian companies that finds the right one even when the name is typed wrong, typed the old way, or only the company number is known. Built as the take-home project for FileSure.
+
+**Live page:** https://codergoner.github.io/filesure-company-search/
+
+| Laptop | Phone |
+| --- | --- |
+| ![Search results on a laptop](docs/laptop.jpg) | ![Search results on a phone](docs/phone.jpg) |
+
+## Try these
+
+| Type this | What it shows |
+| --- | --- |
+| `blupeak tradng` | Two misspelt words still find Bluepeak Trading, and the page says how it read them |
+| `vasundhara agro` | A common alternative spelling finds Vasundhra Agro |
+| `Everline Foods` | A former name finds the company under the name it has today |
+| `U26441RJ1988PLC100137` | A company number finds exactly one company |
+| `u26441 rj 1988 plc 100187` | Lower case, spaces and one wrong digit still find it, marked as a close match |
+| `Manthan Logistics Private Limited` | Five different companies share this exact name; they are listed together so they can be told apart |
+| `bluepeak kerala` | A state typed into the box is offered as a filter instead |
+| `tata sons` | Nothing matches, and the page says what to try next |
+
+## What it does
+
+- **Finds companies by name, former name or company number (CIN)**, with spelling mistakes, missing or extra spaces (`blue peak`, `bluepeaktrading`), short legal forms (`Pvt. Ltd.`, `(P) Ltd`, `(I)`), any letter case, and results while still typing.
+- **Tells similar companies apart.** 308 of the 600 companies share their exact name with at least one other company. The page prints each name once and lists every company registered under it below, with state, incorporation date, status, paid-up capital and CIN in fixed columns. If a search or a filter shows only some of the companies with a name, the page says so ("1 of the 5 companies with this name") and offers the rest.
+- **Filters by state and status.** Each choice shows how many matches it would give, so a filter never leads to a surprise empty page.
+- **Says clearly when nothing matches** and what to do: a suggested spelling, a company-number example, a reminder about former names. If the filters are what is hiding the matches, it says how many each filter is hiding and offers to drop it.
+- **Handles odd input:** nothing typed (the full list, A to Z), punctuation only, one or two digits, 120+ characters, pasted HTML. None of these breaks the layout or the search.
+- A search can be shared: the address bar always holds the current search and filters.
+- Works with a keyboard (`/` jumps to the search box, `Esc` clears it) and with a screen reader (result counts are announced; every fact has a label).
+
+## How it works
+
+Everything runs in the browser. There is no server, no framework and no build step: the files in this repository are the files the browser loads.
+
+```
+data/companies.csv
+        │  fetch, once
+        ▼
+src/csv.js      parseCsv()      text  → rows
+        ▼
+src/search.js   buildIndex()    rows  → index (words, how rare each is, how it sounds, shared names)
+        ▼
+src/search.js   search()        index + what was typed + filters → ranked matches, counts, hints
+        ▼
+src/search.js   groupByName()   matches → one group per registered name
+        ▼
+src/app.js      render…()       groups → the page
+```
+
+| File | What it is for |
+| --- | --- |
+| `index.html`, `styles.css` | The page and how it looks |
+| `src/app.js` | The only file that touches the page. Keeps what was typed and which filters are on, calls `search()` on every change, draws the result, keeps the address bar in step |
+| `src/search.js` | The search engine. Knows nothing about the page, so it runs in tests as it is |
+| `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
+| `src/csv.js` | A small CSV reader |
+| `src/format.js` | Dates, rupees in lakh and crore |
+| `tests/` | 35 tests that run against the real list |
+| `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
+
+## How a search is read
+
+1. **Clean up.** Lower case, drop punctuation, turn `Pvt`/`Ltd`/`(P)`/`(I)` into the full words, glue or cut words that were split or run together.
+2. **Company number first.** If what was typed has digits, it is compared with every CIN: the whole number, the start of it, any part of it (a registration number, `RJ1988`), and, failing those, numbers one or two characters off.
+3. **Match each word** against the words used in company names:
+   - the word as typed, or as the start of a word (so results appear while typing);
+   - if it is not found as typed, a word within one typo (words up to 6 letters) or two (longer words), where a typo is a missing, extra, wrong or swapped letter;
+   - or a word that *sounds* the same. Indian names reach English through transliteration, so `Vasundhara`/`Vasundhra`, `Yashodip`/`Yashodeep` and `Kaveria`/`Kaveriya` are treated as one word even though they are several letters apart.
+4. **Decide which companies match.** Every word that matters must fit one name, current or former. Legal words (`Private`, `Limited`, `India`) are welcome but never required, because people get them wrong: searching `Vasundhra Agro Private Limited` still lists `Vasundhra Agro India Limited` further down.
+5. **Rank.** Rare words count for more than common ones (`Bluepeak` is in 25 names, `Limited` in all 600). Among equally good fits: the name typed in full comes first, then current names before former names, then names with the fewest untyped words, then A to Z.
+6. **If nothing fits,** loosen in steps and say so on the page: read ambiguous words more loosely, then allow words to be spread across the current and former name, then drop words that fit nothing (naming them), and only then report no match.
+
+Typo tolerance only starts when a word is not found as typed. A correctly spelt search never drags in look-alikes.
+
+## How it was checked
+
+**Tests.** `node --test` runs 35 tests against the real list: exact names, typos, former names, company numbers, shared names, filters, nothing-found cases and odd input.
+
+**Typo stress check.** `node scripts/typo-check.js` damages every company's name (drops a letter, swaps two, replaces one, doubles one) and searches for it:
+
+| Search | Searches | Right name first | In top 3 |
+| --- | ---: | ---: | ---: |
+| Full name, typed correctly | 600 | 100% | 100% |
+| Full name, one word misspelt | 3,000 | 98.4% | 100% |
+| Full name, two words misspelt | 3,000 | 98.1% | 100% |
+| Name without legal words, one word misspelt | 3,000 | 62.4% | 99.6% |
+| Full name in capitals with `PVT. LTD.` | 600 | 100% | 100% |
+| Former name, typed correctly | 90 | 38.9% | 100% |
+| Former name, one word misspelt | 450 | 38.9% | 99.3% |
+| Company number: exact, lower case with spaces, one character wrong | 600 each | 100% | 100% |
+
+Two of these numbers look low and are meant to be. Without the legal words, `Bluepeak Trading` is the honest start of several registered names, so the one the check had in mind is first only some of the time, but it is in the top 3. And 30 former names are also some other company's *current* name; the page lists the current holder first and the renamed company right after it.
+
+A search takes under 1 millisecond, so it runs on every keystroke with no delay.
+
+**In the browser.** Every state was opened and looked at, at phone (320 and 375 px), tablet (768 px) and laptop (1024, 1280, 1440 px) widths, with a check that nothing is wider than the screen.
+
+## Problems found while building, and how
+
+These came out of the checks above, not out of reading the code.
+
+| Problem | How it was found | Fix |
+| --- | --- | --- |
+| Typing `Jaldhara Infra India Private Limited` exactly listed the `(India)` twin first | The stress check reported "full name, typed correctly: 98.7% first" instead of 100% | A tie-break for the name as typed, keeping brackets |
+| `Agrohan` (for Aarohan) was read as the word `Agro` with extra letters, so the right company was not found | The stress check printed the searches it failed on | "Starts with a known word" is now a weak guess that competes with typo matches, not a certain match |
+| `Jaldhara Indra` (for Infra) found nothing useful, because `indra` is the start of `Indrayani` | Same | A second, looser reading when the strict one finds no company |
+| `Tata Sons Private Limited` "partly matched" every Tarangini company, because `tata` was read as a half-typed, misspelt `Tara…` | A test written to prove that unknown names return nothing | The half-typed-with-a-typo rule now needs at least 5 letters |
+| Pasting `<img src=x onerror=alert(1)>` "partly matched" all 600 companies, because the digit `1` is inside almost every CIN | Typing junk into the page | Fewer than 3 characters of a number are not searched; the page says "keep typing" instead |
+| The Copy button stuck out past the page edge at 1024 px | Measuring element positions in the browser | Narrower column minimums, sized to fit the breakpoint |
+| Dates wrapped in the middle (`17 Feb` / `2018`) on a 375 px phone | Looking at the phone layout | Facts stack one per line on narrow phones |
+| Results for one word (`bluepeak`) came out in an order that looked random | Reading the output of sample searches | Equal fits are sorted A to Z |
+
+## Decisions
+
+- **No framework, no build.** 600 rows and one page do not need React or a bundler. Plain modules load directly, the repository is the site, and anyone can read the whole thing in one sitting.
+- **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. This is the part that would change for the real register: with millions of companies the same reading and ranking rules would run on a server behind a proper index (trigram or a search engine), and the browser would only draw the results.
+- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 800 lines, and every rule in them has a test.
+- **Group by name instead of a flat list.** With more than half the companies sharing a name, a flat list is the same line repeated. Grouping turns "which of these five is mine?" into reading down one column.
+- **Left out on purpose:** a detail page per company (the row already shows every field in the list), sorting options, dark mode, and accounts or saved searches.
+
+## Run it
+
+```bash
+python3 -m http.server 4173
+```
+
+Then open http://localhost:4173. Any static file server works; opening `index.html` straight from disk does not, because browsers block loading the CSV that way.
+
+```bash
+node --test
+```
+
+```bash
+node scripts/typo-check.js
+```
+
+Needs Node 20 or newer for the tests. The page itself needs nothing installed.
+
+## AI use
+
+This project was built with Claude Code. The full, unedited conversation is in [`ai-chats/`](ai-chats/).

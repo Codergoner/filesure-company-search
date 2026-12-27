@@ -1,0 +1,11 @@
+{
+  "name": "filesure-company-search",
+  "private": true,
+  "type": "module",
+  "description": "A typo-tolerant search page over 600 company records. No build step, no dependencies.",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "test": "node --test",
+    "typo-check": "node scripts/typo-check.js"
+  }
+}

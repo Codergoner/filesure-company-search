@@ -1,0 +1,870 @@
+/*
+  Company search. One stylesheet, mobile first.
+
+  The look borrows from a company register: names as headings, one line per
+  registration under them, facts in fixed columns so twins can be compared by
+  running an eye down a column. Stamp-pad violet for anything you can press,
+  highlighter yellow for the part of a name or number that matched.
+*/
+
+:root {
+  --ink: #1b1d36;
+  --ink-soft: #555a74;
+  --paper: #ffffff;
+  --wash: #f3f2fa;
+  --rule: #dfe0ec;
+  --violet: #5a34c9;
+  --violet-deep: #43249e;
+  --violet-wash: #ece7fb;
+  --marker: #ffe27a;
+
+  --active: #0f8a55;
+  --strike: #c2331f;
+  --liquidation: #c27a09;
+  --amalgamated: #6b7391;
+
+  --font: 'Anek Latin', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  margin: 0;
+  font: 400 1rem/1.5 var(--font);
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 30;
+  padding: 0.5rem 0.875rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ------------------------------------------------------------- masthead */
+
+.masthead {
+  background: var(--wash);
+  padding-block: clamp(1.5rem, 5vw, 3.25rem) 0.25rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.35rem + 3.2vw, 3.5rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.lede {
+  margin-top: 0.625rem;
+  max-width: 38rem;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------ search box */
+
+.searchbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--wash);
+  padding-block: 0.875rem 0.75rem;
+  border-bottom: 1px solid transparent;
+}
+
+.searchbar.is-stuck {
+  border-bottom-color: var(--rule);
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.field input {
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 5rem 0 3.125rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+/* The space on the right is for the Clear button, which only shows once something is typed. */
+.field input:placeholder-shown {
+  padding-right: 1rem;
+}
+
+.field input::placeholder {
+  color: var(--ink-soft);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.field input::-webkit-search-cancel-button,
+.field input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px var(--violet-wash);
+}
+
+.field-clear {
+  position: absolute;
+  right: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--violet);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field-clear:hover {
+  background: var(--violet-wash);
+}
+
+.field-hint {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* --------------------------------------------------------------- filters */
+
+.filters {
+  background: var(--wash);
+  padding-block: 0.125rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.examples {
+  max-width: 46rem;
+  margin-bottom: 1rem;
+  color: var(--ink-soft);
+}
+
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.filter-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.select select {
+  height: 2.5rem;
+  max-width: 100%;
+  padding: 0 2.25rem 0 0.75rem;
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231b1d36' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center;
+  border: 1px solid #b9bbcf;
+  border-radius: 8px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select select.is-set {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+}
+
+.chips legend {
+  float: left;
+  margin-right: 0.625rem;
+}
+
+.chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  cursor: pointer;
+}
+
+.chip-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  background: var(--paper);
+  border: 1px solid #b9bbcf;
+  border-radius: 999px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.chip:hover .chip-face {
+  border-color: var(--ink);
+}
+
+.chip input:checked + .chip-face {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.chip input:focus-visible + .chip-face {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.chip-count {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.chip input:checked + .chip-face .chip-count {
+  color: #cfd0e2;
+}
+
+.chip.is-empty .chip-face {
+  color: var(--ink-soft);
+  border-style: dashed;
+}
+
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--amalgamated);
+}
+
+.dot.status-active {
+  background: var(--active);
+}
+
+.dot.status-strike-off {
+  background: var(--strike);
+  border-radius: 2px;
+}
+
+.dot.status-under-liquidation {
+  background: linear-gradient(90deg, var(--liquidation) 50%, transparent 50%);
+  box-shadow: inset 0 0 0 2px var(--liquidation);
+}
+
+.dot.status-amalgamated {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--amalgamated);
+}
+
+.chip input:checked + .chip-face .dot {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.text-button {
+  display: inline;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--violet);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.text-button:hover {
+  color: var(--violet-deep);
+  text-decoration-thickness: 2px;
+}
+
+.text-button.is-code {
+  font-family: var(--mono);
+  font-size: 0.9375em;
+  font-weight: 500;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  background: var(--paper);
+  border: 2px solid var(--violet);
+  border-radius: 10px;
+  color: var(--violet-deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--violet-wash);
+}
+
+/* --------------------------------------------------------------- results */
+
+.results {
+  padding-block: 1.5rem 4rem;
+  min-height: 60vh;
+}
+
+.results:focus {
+  outline: none;
+}
+
+.summary {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 48rem;
+}
+
+.note {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.notes:not(:empty) {
+  margin-top: 0.375rem;
+}
+
+.note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+mark {
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  background: var(--marker);
+  color: inherit;
+  border-radius: 3px;
+}
+
+.columns {
+  display: none;
+}
+
+.groups {
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.group {
+  padding-block: 1rem 0.875rem;
+  border-top: 1px solid var(--rule);
+}
+
+.group-name {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.group-note {
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.group-note strong {
+  color: var(--violet-deep);
+  font-weight: 600;
+}
+
+.records {
+  margin-top: 0.625rem;
+}
+
+/* Companies that share a name are tied together by one rule down the side. */
+.group.is-shared .records {
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--violet);
+}
+
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'state status'
+    'date date'
+    'capital capital'
+    'cin cin'
+    'former former';
+  gap: 0.1875rem 1rem;
+  padding-block: 0.625rem;
+}
+
+.record + .record {
+  border-top: 1px dashed var(--rule);
+}
+
+.fact-state {
+  grid-area: state;
+  font-weight: 600;
+}
+
+.fact-status {
+  grid-area: status;
+  justify-self: end;
+}
+
+.fact-date {
+  grid-area: date;
+}
+
+.fact-capital {
+  grid-area: capital;
+}
+
+.fact-cin {
+  grid-area: cin;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.625rem;
+}
+
+.fact-former {
+  grid-area: former;
+  color: var(--ink-soft);
+}
+
+.former-label {
+  font-size: 0.875rem;
+}
+
+.former-name {
+  color: var(--ink);
+}
+
+.fact-label {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* On a phone the state and status explain themselves; the labels would only add noise. */
+.fact-state .fact-label,
+.fact-status .fact-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fact-date,
+.fact-capital {
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  white-space: nowrap;
+}
+
+.cin {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  padding: 0.125rem 0.5rem;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--violet);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 4.25rem; /* "Copy" and "Copied" take the same room, so nothing shifts */
+  text-align: center;
+}
+
+.copy:hover {
+  border-color: var(--violet);
+  background: var(--violet-wash);
+}
+
+.copy.is-done {
+  border-color: var(--active);
+  color: var(--active);
+  background: none;
+}
+
+/* A touch target of at least 44px without making the row taller. */
+.copy {
+  position: relative;
+}
+
+.copy::after {
+  content: '';
+  position: absolute;
+  inset: -0.625rem -0.5rem;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.more-count {
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------- nothing found / errors */
+
+.panel {
+  max-width: 44rem;
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.panel p {
+  max-width: 40rem;
+}
+
+.steps {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+  padding-left: 1.125rem;
+  list-style: disc;
+  color: var(--ink);
+}
+
+.steps li::marker {
+  color: var(--violet);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.875rem;
+  margin-top: 1.25rem;
+}
+
+.aside {
+  flex-basis: 100%;
+  font-size: 0.9375rem;
+}
+
+/* ------------------------------------------------------- loading skeleton */
+
+.placeholder {
+  height: 4.75rem;
+  border-top: 1px solid var(--rule);
+  background: linear-gradient(var(--wash), var(--wash)) 0 1.125rem / min(22rem, 70%) 1.125rem no-repeat,
+    linear-gradient(var(--wash), var(--wash)) 0 2.875rem / min(40rem, 92%) 0.875rem no-repeat;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.footer {
+  padding-block: 1.5rem 2.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.footer a {
+  color: var(--violet);
+  font-weight: 600;
+  text-underline-offset: 0.18em;
+}
+
+/* ---------- small phones: status filters in one row you can swipe sideways,
+   so the results start higher up the screen */
+
+@media (max-width: 29.99rem) {
+  .chips {
+    display: block;
+    width: 100%;
+  }
+
+  .chips legend {
+    float: none;
+    margin-bottom: 0.375rem;
+  }
+
+  .chips-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chips-list::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ------------------------------- room for two facts side by side on a row */
+
+@media (min-width: 30rem) {
+  .record {
+    grid-template-areas:
+      'state status'
+      'date capital'
+      'cin cin'
+      'former former';
+  }
+
+  .fact-capital {
+    justify-self: end;
+    text-align: right;
+  }
+}
+
+/* ------------------------------------------------------- wider than a phone */
+
+@media (min-width: 48rem) {
+  .field input {
+    height: 4rem;
+    font-size: 1.25rem;
+  }
+
+  .filters-row {
+    gap: 0.75rem 2rem;
+  }
+
+  #clear-filters {
+    margin-left: auto;
+  }
+
+  .summary {
+    font-size: 1.3125rem;
+  }
+
+  .group-name {
+    font-size: 1.25rem;
+  }
+}
+
+/* --------------------------------- laptop: facts line up in ledger columns */
+
+@media (min-width: 62rem) {
+  .columns,
+  .record {
+    display: grid;
+    /* The narrowest these can be still fits the page at this breakpoint (62rem). */
+    grid-template-columns: minmax(7.5rem, 1.2fr) minmax(6.5rem, 0.9fr) minmax(10.25rem, 1.2fr) minmax(7rem, 0.9fr) 17.25rem;
+    grid-template-areas: none;
+    column-gap: 1.5rem;
+    align-items: baseline;
+  }
+
+  .columns {
+    margin-top: 1.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .columns + .groups {
+    margin-top: 0;
+  }
+
+  /* Keep the headings lined up with facts that sit inside a twin bracket. */
+  .columns,
+  .group:not(.is-shared) .records {
+    padding-left: calc(0.875rem + 3px);
+  }
+
+  .record {
+    row-gap: 0.125rem;
+    padding-block: 0.4375rem;
+  }
+
+  .record > .fact {
+    grid-area: auto;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .record > .fact-former {
+    grid-column: 1 / -1;
+  }
+
+  .fact-state {
+    font-weight: 500;
+  }
+
+  .fact-cin {
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+
+  /* The column headings do the labelling here. */
+  .fact-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .copy::after {
+    inset: -0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder {
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+}
+
+@media print {
+  .searchbar,
+  .filters,
+  .more,
+  .copy,
+  .skip-link {
+    display: none !important;
+  }
+}

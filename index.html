@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Company search</title>
+    <meta
+      name="description"
+      content="Find an Indian company by its name, a former name or its company number (CIN), even with a spelling mistake."
+    />
+    <meta name="theme-color" content="#f3f2fa" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235a34c9'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#results">Skip to results</a>
+
+    <header class="masthead">
+      <div class="wrap">
+        <h1>Company search</h1>
+        <p class="lede">
+          Find a company by its name, a former name or its company number (CIN). Close spellings are fine.
+        </p>
+      </div>
+    </header>
+
+    <div class="searchbar" role="search">
+      <div class="wrap">
+        <label class="visually-hidden" for="query">Search companies</label>
+        <div class="field">
+          <svg class="field-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input
+            id="query"
+            name="q"
+            type="search"
+            inputmode="search"
+            enterkeyhint="search"
+            placeholder="Company name, former name or CIN"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="120"
+            aria-describedby="query-hint"
+          />
+          <button id="clear" class="field-clear" type="button" hidden>Clear</button>
+        </div>
+        <p id="query-hint" class="field-hint" hidden></p>
+      </div>
+    </div>
+
+    <section class="filters" aria-label="Filters">
+      <div class="wrap">
+        <p id="examples" class="examples"></p>
+      </div>
+      <div class="wrap filters-row">
+        <label class="select">
+          <span class="filter-label">State</span>
+          <select id="state" disabled>
+            <option value="">All states</option>
+          </select>
+        </label>
+        <fieldset class="chips">
+          <legend class="filter-label">Status</legend>
+          <div id="statuses" class="chips-list"></div>
+        </fieldset>
+        <button id="clear-filters" class="text-button" type="button" hidden>Clear filters</button>
+      </div>
+    </section>
+
+    <main id="results" class="wrap results" tabindex="-1">
+      <p id="summary" class="summary" role="status" aria-live="polite">Loading the company list…</p>
+      <div id="notes" class="notes"></div>
+      <div id="columns" class="columns" aria-hidden="true" hidden>
+        <span>State</span>
+        <span>Incorporated</span>
+        <span>Status</span>
+        <span>Paid-up capital</span>
+        <span>Company number (CIN)</span>
+      </div>
+      <ol id="list" class="groups" aria-label="Companies">
+        <li class="placeholder" aria-hidden="true"></li>
+        <li class="placeholder" aria-hidden="true"></li>
+        <li class="placeholder" aria-hidden="true"></li>
+        <li class="placeholder" aria-hidden="true"></li>
+      </ol>
+      <div id="empty" class="panel" hidden></div>
+      <div id="more" class="more" hidden>
+        <button id="more-button" class="button" type="button">Show more</button>
+        <span id="more-count" class="more-count"></span>
+      </div>
+      <noscript>
+        <p class="panel">This search runs in your browser and needs JavaScript. Turn it on and reload the page.</p>
+      </noscript>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>
+          A take-home project for FileSure by Chetan Reddy. The 600 companies in this list are made up.
+          <a href="https://github.com/Codergoner/filesure-company-search">Source code</a>
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
