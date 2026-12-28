@@ -12,6 +12,8 @@ const MAX_WORDS = 10;
 // by how rare it is), and how much a number counts.
 const UNKNOWN_WORD_WEIGHT = 4.5;
 const NUMBER_WORD_WEIGHT = 4;
+// How many typos to forgive in a name typed without any spaces.
+const MAX_JOINED_TYPOS = 2;
 // Fewer characters than this is not enough of a company number to search on.
 const MIN_NUMBER_LENGTH = 3;
 
@@ -209,25 +211,59 @@ function joinSplitWords(tokens, words) {
   return out;
 }
 
-/** "bluepeaktrading" → "bluepeak" + "trading": cut a typed word that is two known ones. */
+/** Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd". */
 function splitJoinedWords(tokens, words) {
-  const out = [];
-  for (const token of tokens) {
+  return tokens.flatMap((token) => {
     const word = token.norm;
-    let parts = null;
-    if (!hasDigit(word) && word.length >= 6 && !startsAnyWord(word, words)) {
-      for (let cut = 2; cut <= word.length - 2 && !parts; cut++) {
-        const left = tokenize(word.slice(0, cut))[0]?.norm;
-        const right = tokenize(word.slice(cut))[0]?.norm;
-        if (left && right && words.has(left) && (words.has(right) || startsAnyWord(right, words))) {
-          parts = [left, right];
-        }
-      }
+    if (hasDigit(word) || word.length < 6 || startsAnyWord(word, words)) return token;
+    const cut = cutIntoKnownWords(word, words);
+    if (!cut) return token;
+    const typed = token.typed.length === word.length ? token.typed : word;
+    return cut.map(([start, end]) => ({ norm: tokenize(word.slice(start, end))[0].norm, typed: typed.slice(start, end) }));
+  });
+}
+
+/**
+ * Read a run of letters as known words, back to back, with as few typos as
+ * possible. Works left to right: best[i] is the best reading of the first i
+ * letters, and each known word that fits next extends it. With equal typos the
+ * reading with fewer words wins, so a misspelt word is not torn in two.
+ * Returns [[start, end], ...], or null if it is one word or takes too many typos.
+ */
+function cutIntoKnownWords(word, words) {
+  const longest = Math.max(...[...words.keys()].map((known) => known.length));
+  const best = new Array(word.length + 1).fill(null);
+  best[0] = { typos: 0, pieces: [] };
+  for (let start = 0; start < word.length; start++) {
+    if (!best[start]) continue;
+    for (let end = start + 2; end <= Math.min(word.length, start + longest + 2); end++) {
+      const piece = word.slice(start, end);
+      // The last word may be unfinished: "bluepeaktr". Next to a typo, a letter or two is too little to go on.
+      const unfinished = end === word.length && startsAnyWord(piece, words) && (best[start].typos === 0 || piece.length >= 4);
+      const typos = best[start].typos + (unfinished ? 0 : typosInPiece(piece, words));
+      const pieces = best[start].pieces.length + 1;
+      const other = best[end];
+      if (typos > MAX_JOINED_TYPOS) continue;
+      if (other && (other.typos < typos || (other.typos === typos && other.pieces.length <= pieces))) continue;
+      best[end] = { typos, pieces: [...best[start].pieces, [start, end]] };
     }
-    if (parts) out.push(...parts.map((norm) => ({ norm, typed: norm })));
-    else out.push(token);
   }
-  return out;
+  const whole = best[word.length];
+  return whole && whole.pieces.length > 1 ? whole.pieces : null;
+}
+
+/** How far is this piece from the nearest known word? Infinity if nothing is near. */
+function typosInPiece(piece, words) {
+  if (words.has(tokenize(piece)[0].norm)) return 0; // also "pvt" and "ltd"
+  const allowed = maxTypos(piece.length);
+  let fewest = Infinity;
+  if (allowed) {
+    for (const known of words.keys()) {
+      const distance = editDistance(piece, known, allowed);
+      if (distance <= allowed && distance < fewest) fewest = distance;
+    }
+  }
+  return fewest;
 }
 
 function parseQuery(index, text, loose = false) {

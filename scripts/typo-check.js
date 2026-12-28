@@ -81,6 +81,9 @@ run('Full name, one word misspelt', (c) => misspell(c.name, 1));
 run('Full name, two words misspelt', (c) => misspell(c.name, 2));
 run('Name without legal words, one word misspelt', (c) => misspell(withoutLegalWords(c.name), 1));
 run('Full name in capitals with Pvt. Ltd.', (c) => c.name.toUpperCase().replace('PRIVATE', 'PVT.').replace('LIMITED', 'LTD.'), undefined, 1);
+run('No spaces, typed correctly', (c) => c.name.replace(/[\s()]/g, ''), undefined, 1);
+run('No spaces, one word misspelt', (c) => misspell(c.name, 1).replace(/[\s()]/g, ''));
+run('No spaces or legal words, one word misspelt', (c) => misspell(withoutLegalWords(c.name), 1).replace(/\s/g, ''));
 run('Former name, typed correctly', (c) => c.formerName || null, undefined, 1);
 run('Former name, one word misspelt', (c) => (c.formerName ? misspell(c.formerName, 1) : null));
 

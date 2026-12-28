@@ -88,8 +88,42 @@ test('words run together or split apart are understood', () => {
   assert.equal(topName('bluepeaktrading private limited'), 'Bluepeak Trading Private Limited');
 });
 
+test('a name typed without spaces works, even with a typo', () => {
+  const cases = [
+    ['bluepakinfra', 'Bluepeak Infra Private Limited'],
+    ['KaveriyaTradign', 'Kaveriya Trading Private Limited'], // the slip is in the second word
+    ['chandikatexttiles', 'Chandika Textiles Private Limited'],
+    ['parvatiyTarading', 'Parvatiya Trading Private Limited'], // letters swapped across the join
+    ['BluepeakInfraIndiaLimited', 'Bluepeak Infra India Limited'], // the whole name, four words
+    ['ManthanLogisticcsPvtLtd', 'Manthan Logistics Private Limited'],
+    ['QuillnoAgro India Private Limited', 'Quillon Agro India Private Limited'],
+  ];
+  for (const [typed, expected] of cases) {
+    const result = search(index, typed);
+    assert.equal(result.mode, 'match', typed);
+    assert.ok(names(result, 5).includes(expected), `"${typed}" → ${names(result, 3).join(', ')}`);
+  }
+  assert.deepEqual(search(index, 'BluepakInfra').respellings, [{ typed: 'Bluepak', readAs: 'Bluepeak' }], 'and the page says how it was read');
+  assert.deepEqual(search(index, 'BluepeakInfra').respellings, [], 'with nothing to say when it was spelt right');
+});
+
+test('every company is found by its name without spaces', () => {
+  for (const company of index.companies) {
+    const joined = company.name.replace(/[\s()]/g, '');
+    const result = search(index, joined);
+    assert.ok(result.matches.slice(0, 12).some((match) => match.company.id === company.id), joined);
+  }
+});
+
+test('a joined word that is not a company name is not forced into one', () => {
+  // The last two are three slips away from Manthan Agro and Quillon Agro: too many to guess.
+  for (const typed of ['indrajal', 'foodpanda', 'steelcase', 'westlifefoodz', 'x'.repeat(120), 'menthoneagro', 'suillineagro']) {
+    assert.notEqual(search(index, typed).mode, 'match', typed);
+  }
+});
+
 test('results appear while the name is still being typed', () => {
-  for (const typed of ['b', 'blu', 'bluep', 'bluepeak tr', 'blupe']) {
+  for (const typed of ['b', 'blu', 'bluep', 'bluepeak tr', 'blupe', 'bluepeaktr', 'bluepaktrad']) {
     const result = search(index, typed);
     assert.ok(result.matches.length > 0, `"${typed}" finds something`);
     assert.ok(result.matches[0].company.name.startsWith('B'), `"${typed}" → ${result.matches[0].company.name}`);
@@ -393,6 +427,11 @@ test('rule: rare words count for more than common ones', () => {
 test('rule: when no company fits, only the closest ones are kept', () => {
   const list = make(['Girnar Steels Limited'], ['Aarohan Foods Limited'], ['Devgiri Foods Limited'], ['Manthan Foods Limited']);
   assert.deepEqual(order(list, 'girnar foods'), ['Girnar Steels Limited']);
+});
+
+test('rule: a misspelt word is not torn into two shorter ones', () => {
+  const list = make(['Flower Limited'], ['Sun Limited'], ['Sunflower Limited'], ['Sun Flower Limited', { old_name: 'Moon Limited' }]);
+  assert.deepEqual(order(list, 'sunflowr'), ['Sunflower Limited']);
 });
 
 test('rule: the start of one word may be a misspelling of another', () => {

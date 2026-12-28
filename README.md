@@ -13,6 +13,7 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 | Type this | What it shows |
 | --- | --- |
 | `blupeak tradng` | Two misspelt words still find Bluepeak Trading, and the page says how it read them |
+| `BluepakInfraPvtLtd` | No spaces and a typo: it is cut into Bluepeak, Infra, Private, Limited |
 | `vasundhara agro` | A common alternative spelling finds Vasundhra Agro |
 | `Everline Foods` | A former name finds the company under the name it has today |
 | `U26441RJ1988PLC100137` | A company number finds exactly one company |
@@ -27,7 +28,7 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 
 ## What it does
 
-- **Finds companies by name, former name or company number (CIN)**, with spelling mistakes, missing or extra spaces (`blue peak`, `bluepeaktrading`), short legal forms (`Pvt. Ltd.`, `(P) Ltd`, `(I)`), filler such as `The`, `M/s` or `Co.`, any letter case, and results while still typing.
+- **Finds companies by name, former name or company number (CIN)**, with spelling mistakes, missing or extra spaces, typos included (`blue peak`, `bluepaktrading`), short legal forms (`Pvt. Ltd.`, `(P) Ltd`, `(I)`), filler such as `The`, `M/s` or `Co.`, any letter case, and results while still typing.
 - **Tells similar companies apart.** 308 of the 600 companies share their exact name with at least one other company. The page prints each name once and lists every company registered under it below, with state, incorporation date, status, paid-up capital and CIN in fixed columns. Under the name, one line says what actually differs ("Both are in West Bengal: go by the incorporation date"), and any fact the companies have in common is toned down so the eye lands on the ones that differ. If a search or a filter shows only some of the companies with a name, the page says so ("1 of the 5 companies with this name") and offers the rest.
 - **Filters by state and status.** Each choice shows how many matches it would give, so a filter never leads to a surprise empty page.
 - **Understands a state or status typed with the name** (`bluepeak trading west bengal`, `kaveriya active`). Those companies move to the top and the rest stay below, so a wrong guess hides nothing.
@@ -65,12 +66,13 @@ src/app.js      render…()       groups → the page
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
 | `src/format.js` | Dates, rupees in lakh and crore |
-| `tests/` | 55 tests, most of them against the real list |
+| `tests/` | 59 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
 
 ## How a search is read
 
-1. **Clean up.** Lower case, drop punctuation, turn `Pvt`/`Ltd`/`(P)`/`(I)` into the full words, glue or cut words that were split or run together, and drop filler (`The`, `M/s`, `Co.`, `and`) unless a company name really uses it.
+1. **Clean up.** Lower case, drop punctuation, turn `Pvt`/`Ltd`/`(P)`/`(I)` into the full words, glue words that were split (`blue peak`), and drop filler (`The`, `M/s`, `Co.`, `and`) unless a company name really uses it.
+   A name typed without spaces is cut into known words, whichever way needs the fewest typos, and never more than two: `BluepakInfraPvtLtd` is read as Bluepeak, Infra, Private, Limited.
 2. **Company number first.** If what was typed has digits, it is compared with every CIN: the whole number, the start of it, any part of it (a registration number, `RJ1988`), and, failing those, numbers one or two characters off.
 3. **Match each word** against the words used in company names:
    - the word as typed, or as the start of a word (so results appear while typing);
@@ -85,9 +87,9 @@ Typo tolerance only starts when a word is not found as typed. A correctly spelt 
 
 ## How it was checked
 
-**Tests.** `node --test` runs 55 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
+**Tests.** `node --test` runs 59 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
 
-**Do the tests notice a broken rule?** 35 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 35 are now caught.
+**Do the tests notice a broken rule?** 42 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 42 are now caught.
 
 **Typo stress check.** `node scripts/typo-check.js` damages every company's name (drops a letter, swaps two, replaces one, doubles one) and searches for it:
 
@@ -98,13 +100,18 @@ Typo tolerance only starts when a word is not found as typed. A correctly spelt 
 | Full name, two words misspelt | 3,000 | 98.1% | 100% |
 | Name without legal words, one word misspelt | 3,000 | 62.4% | 99.6% |
 | Full name in capitals with `PVT. LTD.` | 600 | 100% | 100% |
+| No spaces, typed correctly | 600 | 98.7% | 100% |
+| No spaces, one word misspelt | 3,000 | 98.6% | 100% |
+| No spaces or legal words, one word misspelt | 3,000 | 62.2% | 99.6% |
 | Former name, typed correctly | 90 | 38.9% | 100% |
-| Former name, one word misspelt | 450 | 38.9% | 99.3% |
+| Former name, one word misspelt | 450 | 38.9% | 99.8% |
 | Company number: exact, lower case with spaces, one character wrong | 600 each | 100% | 100% |
 
-Two of these numbers look low and are meant to be. Without the legal words, `Bluepeak Trading` is the honest start of several registered names, so the one the check had in mind is first only some of the time, but it is in the top 3. And 53 of the 90 former names are also some other company's *current* name (`Pvt Ltd` read as `Private Limited`); the page lists the current holder first and the renamed company just after it.
+Some of these numbers look low and are meant to be. Without the legal words, `Bluepeak Trading` is the honest start of several registered names, so the one the check had in mind is first only some of the time, but it is in the top 3. And 53 of the 90 former names are also some other company's *current* name (`Pvt Ltd` read as `Private Limited`); the page lists the current holder first and the renamed company just after it.
 
 A search takes under 1 millisecond, so it runs on every keystroke with no delay.
+
+**False matches.** Guessing at joined words must not turn unknown names into matches. Of 18,000 English words, joined pairs of words, and words joined to a trade (`menthoneagro`), 10 were read as a match, against 9 before joined words with typos were understood. Allowing three typos instead of two would have found a few more names, but let in more of these.
 
 **Typed states.** For each of the 281 companies that share their name with a company in another state, name plus state was searched: the right state is first every time.
 
@@ -127,13 +134,14 @@ These came out of the checks above, not out of reading the code.
 | On a phone the page was wider than the screen (36 px at 375, 121 px at 320), and an earlier check had reported it as fine | A second review. The first check compared the page with a width that had itself stretched | The hidden checkboxes of the status row stay inside the row; the check now measures against the real screen width |
 | `bluepeak trading west bengal` listed the Kerala company first; the right state was first for only 88 of 281 such searches | Searching every shared name together with its state | A typed state or status is recognised and ranked first |
 | `Reliance Foods` was announced as "49 companies partly match" | Searching for well-known names that are not in the list | "No company matches" comes first, similar companies below |
+| A name typed without spaces and with one typo had the right company in the top five only 18% of the time, and a full name without spaces only 31% even when spelt right | Misspelling every name after taking its spaces out | The step that cut a word in two now cuts it into any number of known words and allows for typos: 100% for both |
 | This README said every rule had a test. Most did not | Breaking the rules one at a time and seeing which breaks no test noticed | A test for each of them |
 
 ## Decisions
 
 - **No framework, no build.** 600 rows and one page do not need React or a bundler. Plain modules load directly, the repository is the site, and anyone can read the whole thing in one sitting.
 - **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. This is the part that would change for the real register: with millions of companies the same reading and ranking rules would run on a server behind a proper index (trigram or a search engine), and the browser would only draw the results.
-- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 950 lines, with comments.
+- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 970 lines, with comments.
 - **Group by name instead of a flat list.** With more than half the companies sharing a name, a flat list is the same line repeated. Grouping turns "which of these five is mine?" into reading down one column.
 - **Left out on purpose:** a detail page per company (the row already shows every field in the list), sorting options, and accounts or saved searches.
 
