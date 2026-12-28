@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { parseCsv } from '../src/csv.js';
-import { buildIndex, search, groupByName, MAX_QUERY_LENGTH } from '../src/search.js';
+import { buildIndex, search, groupByName, hasTrait, MAX_QUERY_LENGTH } from '../src/search.js';
 
 const csvPath = fileURLToPath(new URL('../data/companies.csv', import.meta.url));
 const index = buildIndex(parseCsv(readFileSync(csvPath, 'utf8')));
@@ -205,6 +205,7 @@ test('nothing matches: says so, and suggests close words', () => {
   const close = search(index, 'orchdl');
   assert.equal(close.mode, 'none');
   assert.deepEqual(close.suggestions, ['Orchidale']);
+  assert.deepEqual(search(index, 'orchdl pharma').suggestions, ['Orchidale'], 'even when another word fits nothing');
 });
 
 test('legal words alone never make a company a match for an unknown name', () => {
@@ -218,20 +219,6 @@ test('an extra word that fits nothing is dropped, and named', () => {
   assert.equal(result.mode, 'partial');
   assert.deepEqual(result.unmatched, ['zzzz']);
   assert.ok(result.matches.every((match) => /bluepeak/i.test(`${match.company.name} ${match.company.formerName}`)));
-});
-
-test('a state or status typed into the box is offered as a filter', () => {
-  const state = search(index, 'bluepeak tamil nadu');
-  assert.deepEqual(state.filterHints, [{ kind: 'state', value: 'Tamil Nadu', query: 'bluepeak' }]);
-  const status = search(index, 'struck off');
-  assert.deepEqual(status.filterHints, [{ kind: 'status', value: 'Strike Off', query: '' }]);
-});
-
-test('a state can be named by its code or by part of its name', () => {
-  assert.deepEqual(search(index, 'manthan logistics MH').filterHints, [{ kind: 'state', value: 'Maharashtra', query: 'manthan logistics' }]);
-  assert.deepEqual(search(index, 'kaveriya bengal').filterHints, [{ kind: 'state', value: 'West Bengal', query: 'kaveriya' }]);
-  assert.deepEqual(search(index, 'kaveriya west').filterHints, [], '"west" alone is too little to go on');
-  assert.deepEqual(search(index, 'kaveriya foods').filterHints, [], 'no hint when every word matched');
 });
 
 test('words around a name that are not part of it are ignored', () => {
@@ -274,4 +261,156 @@ test('highlight ranges sit inside the text they point at', () => {
       if (match.cinRange) assert.ok(match.cinRange[0] >= 0 && match.cinRange[1] <= match.company.cin.length);
     }
   }
+});
+
+/* ---- a state or status typed with the name */
+
+const typedFilter = (result) => result.typedFilters.map(({ kind, value }) => `${kind}: ${value}`);
+
+test('a state typed with a name lists that state first, for every company that shares its name', () => {
+  // Found in review: "bluepeak trading west bengal" listed the Kerala company on top.
+  for (const company of index.companies) {
+    if (index.nameCounts.get(company.name) < 2) continue;
+    const result = search(index, `${company.name} ${company.state}`);
+    assert.equal(result.mode, 'match', result.query);
+    assert.equal(result.matches[0].company.state, company.state, result.query);
+    assert.equal(result.matches[0].company.name, company.name, result.query);
+  }
+  const all = search(index, 'bluepeak trading west bengal').matches.map((match) => match.company.state);
+  assert.deepEqual(all, ['West Bengal', 'West Bengal', 'Kerala'], 'the other states stay listed, lower down');
+});
+
+test('a state can be typed by code, in part, or misspelt', () => {
+  const cases = [
+    ['manthan logistics MH', 'Maharashtra'],
+    ['kaveriya bengal', 'West Bengal'],
+    ['bluepeak trading west ben', 'West Bengal'],
+    ['bluepeak trading west bengl', 'West Bengal'],
+    ['manthan logistics telengana', 'Telangana'],
+    ['chandika textiles maharastra', 'Maharashtra'],
+    ['bluepeak trading ker', 'Kerala'],
+  ];
+  for (const [typed, state] of cases) {
+    const result = search(index, typed);
+    assert.deepEqual(typedFilter(result), [`state: ${state}`], typed);
+    assert.equal(result.mode, 'match', typed);
+    assert.equal(result.matches[0].company.state, state, typed);
+    assert.equal(result.respellings.at(-1).readAs, state, `"${typed}" says how it was read`);
+  }
+  // Both words belong to the state: this is not a search for Westbrooke Trading.
+  assert.equal(search(index, 'trading west bengl').nameText, 'trading');
+});
+
+test('a word is not taken for a state when it could be part of a name', () => {
+  assert.deepEqual(typedFilter(search(index, 'kaveriya foods')), []);
+  assert.deepEqual(typedFilter(search(index, 'Delphi Software')), [], 'names start with the brand, so a first word is not a misspelt state');
+  assert.equal(search(index, 'u26441 rj 1988 plc 100187').mode, 'near-number', 'the RJ in a company number is not a search for Rajasthan');
+  assert.deepEqual(typedFilter(search(index, 'u26441 rj 1988 plc 555555')), []);
+});
+
+test('a status typed with a name lists those companies first', () => {
+  const result = search(index, 'bluepeak active');
+  assert.deepEqual(typedFilter(result), ['status: Active']);
+  const active = result.matches.map((match) => match.company.status === 'Active');
+  assert.ok(active.includes(true) && active.includes(false));
+  assert.ok(active.lastIndexOf(true) < active.indexOf(false), 'no active company comes after another one');
+  const both = search(index, 'kaveriya trading struck off karnataka');
+  assert.ok(both.typedFilters.every((filter) => hasTrait(both.matches[0].company, filter)), 'a company with both comes first');
+});
+
+test('a state or status on its own lists the companies that have it', () => {
+  const kerala = search(index, 'kerala');
+  assert.equal(kerala.matches.length, 52);
+  assert.ok(kerala.matches.every((match) => match.company.state === 'Kerala'));
+  assert.equal(search(index, 'struck off').matches.length, 85);
+});
+
+/* ---- no company fits */
+
+test('an unknown brand is not a match just because its trade is common', () => {
+  // Found in review: "Reliance Foods" was announced as 49 matches.
+  for (const typed of ['Reliance Foods', 'Tata Steel Limited', 'Apollo Healthcare', 'Mahindra Logistics']) {
+    const result = search(index, typed);
+    assert.equal(result.mode, 'partial', typed);
+    assert.deepEqual(result.suggestions, [], typed);
+  }
+  const result = search(index, 'Reliance Foods');
+  assert.deepEqual(result.unmatched, ['Reliance']);
+  assert.deepEqual(result.matchedWords, ['Foods']);
+});
+
+test('a badly misspelt brand is offered as "did you mean", and the offer works', () => {
+  const result = search(index, 'lupeak trading');
+  assert.deepEqual(result.suggestions, ['Bluepeak trading']);
+  assert.equal(topName(result.suggestions[0]), 'Bluepeak Trading Private Limited');
+});
+
+/* ---- one test per ranking rule, on lists small enough to check by eye */
+
+const make = (...rows) =>
+  buildIndex(rows.map(([name, more = {}], i) => ({ company_number: `U${10000 + i}DL2001PTC${200000 + i}`, name, state: 'Delhi', status: 'Active', incorporated: '2001-01-01', ...more })));
+const order = (list, query) => search(list, query).matches.map((match) => match.company.name);
+
+test('rule: a name typed exactly as registered beats the same name with brackets', () => {
+  const list = make(['Girnar Infra (India) Limited'], ['Girnar Infra India Limited']);
+  assert.equal(order(list, 'Girnar Infra India Limited')[0], 'Girnar Infra India Limited');
+  assert.equal(order(list, 'girnar infra (india) ltd')[0], 'Girnar Infra (India) Limited');
+});
+
+test('rule: a name typed in full beats a longer one that contains it', () => {
+  assert.deepEqual(order(make(['Alpha Beta Limited'], ['Beta Limited']), 'beta limited'), ['Beta Limited', 'Alpha Beta Limited']);
+  // Even when the full name is a former one, and the words are in another order.
+  const renamed = make(['Girnar Foods India Limited'], ['Aarohan Limited', { old_name: 'Girnar Foods Limited' }]);
+  assert.deepEqual(order(renamed, 'foods girnar limited'), ['Aarohan Limited', 'Girnar Foods India Limited']);
+});
+
+test('rule: a current name comes before the same former name', () => {
+  const list = make(['Aarohan Foods Limited', { old_name: 'Girnar Foods Limited' }], ['Girnar Foods Limited']);
+  assert.deepEqual(order(list, 'girnar foods'), ['Girnar Foods Limited', 'Aarohan Foods Limited']);
+});
+
+test('rule: fewer untyped words first, then the plain name before its India variant', () => {
+  assert.deepEqual(order(make(['Girnar Agro Foods Limited'], ['Girnar Limited']), 'girnar'), ['Girnar Limited', 'Girnar Agro Foods Limited']);
+  assert.deepEqual(order(make(['Girnar India Limited'], ['Girnar Limited']), 'girnar'), ['Girnar Limited', 'Girnar India Limited']);
+});
+
+test('rule: among companies with one name, active ones first, then by state, then oldest first', () => {
+  const list = make(
+    ['Girnar Limited', { state: 'Assam', status: 'Strike Off' }],
+    ['Girnar Limited', { state: 'Kerala', incorporated: '2005-01-01' }],
+    ['Girnar Limited', { state: 'Kerala', incorporated: '1999-01-01' }],
+    ['Girnar Limited', { state: 'Delhi' }],
+  );
+  const got = search(list, 'girnar').matches.map(({ company }) => `${company.state} ${company.incorporated.slice(0, 4)}`);
+  assert.deepEqual(got, ['Delhi 2001', 'Kerala 1999', 'Kerala 2005', 'Assam 2001']);
+});
+
+test('rule: rare words count for more than common ones', () => {
+  const list = make(['Girnar Steels Limited'], ['Aarohan Foods Limited'], ['Devgiri Foods Limited'], ['Manthan Foods Limited']);
+  assert.equal(order(list, 'girnar foods')[0], 'Girnar Steels Limited');
+});
+
+test('rule: when no company fits, only the closest ones are kept', () => {
+  const list = make(['Girnar Steels Limited'], ['Aarohan Foods Limited'], ['Devgiri Foods Limited'], ['Manthan Foods Limited']);
+  assert.deepEqual(order(list, 'girnar foods'), ['Girnar Steels Limited']);
+});
+
+test('rule: the start of one word may be a misspelling of another', () => {
+  const result = search(index, 'Jaldhara Indra Private Limited');
+  assert.equal(result.mode, 'match');
+  assert.equal(result.matches[0].company.name, 'Jaldhara Infra Private Limited');
+});
+
+test('rule: a full company number may have two wrong characters, a short piece only one', () => {
+  assert.equal(search(index, 'U26441RJ1989PLC100187').matches[0].company.cin, 'U26441RJ1988PLC100137');
+  assert.equal(search(index, '26441RJ').matches[0].company.cin, 'U26441RJ1988PLC100137');
+  assert.equal(search(index, '26551RJ').matches.some((match) => match.company.cin === 'U26441RJ1988PLC100137'), false);
+});
+
+test('rule: a word found in both names is credited to the current one', () => {
+  const list = make(['Girnar Foods Limited', { old_name: 'Girnar Steels Limited' }]);
+  const [match] = search(list, 'girnar foods steels').matches;
+  assert.equal(match.via, 'both');
+  assert.deepEqual(match.nameRanges, [[0, 6], [7, 12]]);
+  assert.deepEqual(match.formerRanges, [[7, 13]]);
 });

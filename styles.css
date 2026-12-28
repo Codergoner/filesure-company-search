@@ -320,6 +320,7 @@ h1 {
 }
 
 .chips-list {
+  position: relative; /* keeps the hidden checkboxes inside this row; without it they widen the page on a phone */
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -692,6 +693,20 @@ mark {
 
 .panel p {
   max-width: 40rem;
+}
+
+.did-you-mean {
+  margin-bottom: 0.375rem;
+  color: var(--ink);
+}
+
+/* Heads the list when no company fits and only similar ones can be shown. */
+.similar {
+  margin-top: 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
 }
 
 .steps {

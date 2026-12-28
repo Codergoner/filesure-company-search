@@ -43,6 +43,9 @@ test('soundKey treats common transliteration variants as one word', () => {
   assert.equal(soundKey('Kaveriya'), soundKey('Kaveria'));
   assert.equal(soundKey('Bluepeak'), soundKey('Bluepeek'));
   assert.equal(soundKey('Westbrooke'), soundKey('Vestbruke'));
+  assert.equal(soundKey('Jaldhara'), soundKey('Jaldara'), 'dh and d');
+  assert.equal(soundKey('Zephyrus'), soundKey('Sefirus'), 'z and s, ph and f');
+  assert.equal(soundKey('Quillon'), soundKey('Kuilon'), 'q and k, ll and l');
   assert.notEqual(soundKey('Chandika'), soundKey('Kandika'));
 });
 

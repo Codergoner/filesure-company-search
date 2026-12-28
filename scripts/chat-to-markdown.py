@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn a Claude Code session export into one readable Markdown file.
 
-    python3 scripts/chat-to-markdown.py path/to/transcript.jsonl ai-chats/claude-code-session.md
+    python3 scripts/chat-to-markdown.py transcript.jsonl ai-chats/claude-code-session.md [private file ...]
 
 Claude Code saves a session as one JSON record per line. This script walks the
 records in order and writes them out as they are: it does not summarise or
@@ -12,22 +12,33 @@ reword anything.
   - Every tool call Claude made (files written, commands run, pages opened):
     the call in full, and its output up to OUTPUT_LIMIT characters.
 
-Left out, and marked where it happens:
-  - anything read from or written to private files outside this project (see
-    PRIVATE_MARKERS): the call is listed, its contents and output are not;
+Left out, with a note in its place saying why:
+  - what was read from or written to private notes outside this project;
+  - the commands listed in WITHHELD, which spell out personal details;
   - context the app adds by itself around a message (account details, reminders);
-  - images (screenshots are named, not embedded).
+  - images (screenshots are counted, not embedded).
+
+Name the private files on the command line. They are used to spot command output
+that repeats them, and to check the result: if a phone number, email address or
+birth date from one of them is in it, nothing is written.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
-OUTPUT_LIMIT = 3000
-# A tool call that touches one of these is listed, but what it read or wrote is not
-# copied into the export: they are personal notes that have nothing to do with this project.
-PRIVATE_MARKERS = ("/.claude/projects/", "/memory/", "internship-tracker.md", "private-data scan", "personal-data scan")
-PRIVATE_NOTE = "[A private notes file outside this project. Its contents are left out of this export.]"
+OUTPUT_LIMIT = 5000
+PRIVATE_FOLDER = "/.claude/projects/"
+PRIVATE_FILE = "internship-tracker.md"
+PRIVATE_NOTE = "[Left out: private notes from outside this project.]"
+WITHHELD_NOTE = "[Left out: {}]"
+# Single commands that hold personal details, and why.
+WITHHELD = {
+    "toolu_01PbQh7QvPoZS4Jib6B1YbyF": "It searched the export for my phone number, address and other personal details, so it spells them out.",
+    "toolu_01CuaL3gchtiY2Ruvow5aw4z": "It searched the export for my phone number, address and other personal details, so it spells them out.",
+    "toolu_01AXYzHSqNmYmBAFQJZc62oy": "It edits my private notes, so it quotes them.",
+}
 FENCE = "````"
 
 
@@ -73,19 +84,18 @@ def quote(text):
     return "\n".join(f"> {line}" if line else ">" for line in text.splitlines()) + "\n"
 
 
-def describe_call(name, args):
+def describe_call(call):
     """One tool call, written out in full."""
+    name, args = call.get("name", "tool"), call.get("input") or {}
     lines = [f"**Tool call: `{name}`**\n"]
     if name == "Bash" and "command" in args:
         if args.get("description"):
             lines.append(f"{args['description']}\n")
-        if is_private({"input": args}):
-            lines.append(PRIVATE_NOTE + "\n")
-        else:
-            lines.append(fenced(args["command"], "bash"))
+        reason = WITHHELD.get(call.get("id"))
+        lines.append(WITHHELD_NOTE.format(reason) + "\n" if reason else fenced(args["command"], "bash"))
     elif name in ("Write", "Edit") and "file_path" in args:
         lines.append(f"File: `{args['file_path']}`\n")
-        if is_private({"input": args}):
+        if opens_private_file(call):
             lines.append(PRIVATE_NOTE + "\n")
             return "\n".join(lines)
         for key in ("content", "old_string", "new_string"):
@@ -97,18 +107,42 @@ def describe_call(name, args):
     return "\n".join(lines)
 
 
-def is_private(call):
-    if not call:
-        return False
-    target = json.dumps(call.get("input", {}))
-    return any(marker in target for marker in PRIVATE_MARKERS)
+def opens_private_file(call):
+    """Did a file tool (Read, Write, Edit) open one of the private notes?"""
+    path = (call.get("input") or {}).get("file_path", "")
+    return path.endswith(PRIVATE_FILE) or (PRIVATE_FOLDER in path and "/memory/" in path)
 
 
-def convert(source):
+def mentions_private_file(call):
+    command = (call.get("input") or {}).get("command", "")
+    return PRIVATE_FOLDER in command or PRIVATE_FILE in command
+
+
+STRETCH = 24  # this many characters in a row, word for word, counts as repeating a private file
+
+
+def stretches(text):
+    flat = " ".join(text.split())
+    return {flat[i : i + STRETCH] for i in range(len(flat) - STRETCH + 1)}
+
+
+def personal_details(private_texts):
+    """Phone numbers, email addresses and birth dates that appear in the private files."""
+    found = set()
+    for text in private_texts:
+        found.update(re.findall(r"\+\d[\d \-]{7,}\d", text))
+        found.update(re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+\w", text))
+        found.update(d for d in re.findall(r"\b\d{1,2} [A-Z][a-z]+ (?:19|20)\d{2}\b", text) if int(d[-4:]) < 2015)
+    return found
+
+
+def convert(source, private_texts):
+    private = set().union(*map(stretches, private_texts))
     out = []
     calls = {}  # tool call id -> the call, so each output can be matched to it
     last_speaker = None
     counts = {"you": 0, "claude": 0, "tools": 0}
+    typed_messages = []
 
     def speaker(name):
         nonlocal last_speaker
@@ -130,6 +164,7 @@ def convert(source):
             if attachment.get("type") == "queued_command" and isinstance(typed, str) and not typed.lstrip().startswith("<"):
                 speaker(f"You ({stamp} UTC, sent while Claude was working)")
                 out.append(quote(typed))
+                typed_messages.append(typed)
                 counts["you"] += 1
                 last_speaker = None
             continue
@@ -147,7 +182,7 @@ def convert(source):
                 elif block.get("type") == "tool_use":
                     speaker("Claude")
                     calls[block.get("id")] = block
-                    out.append(describe_call(block.get("name", "tool"), block.get("input") or {}))
+                    out.append(describe_call(block))
                     counts["tools"] += 1
             continue
 
@@ -155,13 +190,17 @@ def convert(source):
         results = [b for b in content if isinstance(b, dict) and b.get("type") == "tool_result"] if isinstance(content, list) else []
         if results:
             for block in results:
-                call = calls.get(block.get("tool_use_id"))
-                name = (call or {}).get("name", "tool")
-                if is_private(call):
+                call = calls.get(block.get("tool_use_id")) or {}
+                name = call.get("name", "tool")
+                body, images = text_of(block.get("content"))
+                body = strip_reminders(body)
+                # Output of a command on a private file is fine if it repeats nothing from it (a count, say).
+                repeats = mentions_private_file(call) and (not private or not private.isdisjoint(stretches(body)))
+                if opens_private_file(call) or repeats:
                     body, note = PRIVATE_NOTE, ""
+                elif call.get("id") in WITHHELD:
+                    body, note = WITHHELD_NOTE.format(WITHHELD[call["id"]]), ""
                 else:
-                    body, images = text_of(block.get("content"))
-                    body = strip_reminders(body)
                     note = f" ({images} screenshot{'s' if images != 1 else ''} not embedded)" if images else ""
                     if len(body) > OUTPUT_LIMIT:
                         body = body[:OUTPUT_LIMIT] + f"\n[… {len(body) - OUTPUT_LIMIT:,} more characters of output not shown]"
@@ -171,6 +210,11 @@ def convert(source):
         body, _ = text_of(content)
         body = strip_reminders(body)
         if not body:
+            continue
+        if body.startswith(("<command-name>", "<local-command")):
+            name = re.search(r"<command-name>(.*?)</command-name>", body)
+            speaker("Claude")
+            out.append(f"*[App command run by the person: {name.group(1) if name else 'output'}]*\n")
             continue
         if record.get("isMeta"):
             first = body.splitlines()[0][:120]
@@ -185,17 +229,22 @@ def convert(source):
             continue
         speaker(f"You ({stamp} UTC)" if stamp else "You")
         out.append(quote(body))
+        typed_messages.append(body)
         counts["you"] += 1
         last_speaker = None  # every typed message gets its own heading
 
-    return "\n".join(out), counts
+    return "\n".join(out), counts, typed_messages
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3:
         sys.exit(__doc__)
     source, target = Path(sys.argv[1]), Path(sys.argv[2])
-    body, counts = convert(source)
+    private_texts = [Path(name).read_text(encoding="utf-8") for name in sys.argv[3:]]
+    body, counts, typed_messages = convert(source, private_texts)
+    leaked = sum(detail in body for detail in personal_details(private_texts))
+    if leaked:
+        sys.exit(f"Not written: {leaked} personal detail(s) from the private files are in the result.")
     header = (
         "# Claude Code session: building the company search\n\n"
         "This is the whole conversation in which this project was built, exported from Claude Code's own session file "
@@ -204,8 +253,11 @@ def main():
         f"- Replies from Claude: **{counts['claude']}**, in full.\n"
         f"- Tool calls Claude made (files written, commands run, pages checked): **{counts['tools']}**, each in full, "
         f"with up to {OUTPUT_LIMIT:,} characters of its output folded underneath.\n\n"
-        "Left out, and marked where it happens: what was read from or written to my private notes files outside "
-        "this project, context the app adds around messages by itself (account details, reminders), and screenshots.\n"
+        "Left out, each with a note in its place: what was read from or written to my private notes outside this "
+        "project, and the few commands that spell out my personal details. Also not included: context the app adds "
+        "around messages by itself (account details, reminders), and screenshots.\n\n"
+        "My messages, in order (search the page for `## You` to jump between them):\n\n"
+        + "".join(f"{i}. {' '.join(text.split())}\n" for i, text in enumerate(typed_messages, 1))
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(header + body + "\n", encoding="utf-8")

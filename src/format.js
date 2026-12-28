@@ -32,8 +32,11 @@ export function shorten(text, max = 60) {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
 
+const joinList = (items, word) =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} ${word} ${items[items.length - 1]}`;
+
 /** ["a", "b", "c"] → "a, b or c". */
-export function listWithOr(items) {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
-}
+export const listWithOr = (items) => joinList(items, 'or');
+
+/** ["a", "b", "c"] → "a, b and c". */
+export const listWithAnd = (items) => joinList(items, 'and');

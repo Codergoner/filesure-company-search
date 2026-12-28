@@ -528,62 +528,149 @@ function findRespellings(index, parsed, top) {
 }
 
 /**
- * A typed word that is really a state or a status: "bluepeak kerala",
- * "manthan logistics MH", "kaveriya bengal", "struck off". Only words that
- * matched no company name are considered.
+ * Pick out a state or a status typed next to a name: "bluepeak kerala",
+ * "manthan logistics MH", "kaveriya bengal", "chandika struck off".
+ * Returns what was found and the rest of the search without it.
+ *
+ * A full state name counts anywhere. A code, a part of a name or a misspelling
+ * ("telengana") counts only if it matched no company word and is not the first
+ * word, because names start with the brand: "Delphi Software" is not about Delhi.
  */
-function findFilterHints(index, parsed, unmatched) {
-  const loose = new Set(unmatched.flatMap((typed) => tokenize(typed).map((token) => token.norm)));
-  const norms = parsed.rawTokens.map((token) => token.norm);
-  const hints = [];
-  const tryPhrase = (kind, value, phrase) => {
-    if (!phrase.length || !phrase.every((word) => loose.has(word))) return false;
-    for (let i = 0; i + phrase.length <= norms.length; i++) {
-      if (!phrase.every((word, k) => norms[i + k] === word)) continue;
-      const rest = parsed.rawTokens
-        .filter((token, at) => (at < i || at >= i + phrase.length) && !NOISE_WORDS.has(token.norm))
-        .map((token) => token.typed)
-        .join(' ');
-      hints.push({ kind, value, query: rest });
-      return true;
-    }
-    return false;
+function takeTypedFilters(index, parsed, unmatched) {
+  const tokens = parsed.rawTokens;
+  const norms = tokens.map((token) => token.norm);
+  const found = [];
+  if (norms.some((word) => /\d{5}/.test(word))) return { found, rest: '' }; // a company number holds a state code too
+
+  const unknown = new Set(unmatched.flatMap((typed) => tokenize(typed).map((token) => token.norm)));
+  const taken = new Set();
+  const take = (kind, value, at, length, exact) => {
+    const positions = Array.from({ length }, (_, k) => at + k);
+    if (positions.some((position) => taken.has(position))) return false;
+    positions.forEach((position) => taken.add(position));
+    found.push({ kind, value, typed: positions.map((position) => tokens[position].typed).join(' '), exact });
+    return true;
+  };
+  const takePhrase = (kind, value, phrase) => {
+    if (phrase.some((word) => index.words.has(word))) return false;
+    const at = norms.findIndex((_, i) => phrase.every((word, k) => norms[i + k] === word));
+    return at >= 0 && take(kind, value, at, phrase.length, true);
   };
 
-  for (const state of index.states) {
-    const phrase = tokenize(state).map((token) => token.norm);
-    const codes = [...index.stateCodes].filter(([, name]) => name === state).map(([code]) => [code]);
-    // "Bengal" alone means West Bengal; "west" alone is too little to go on.
-    const parts = phrase.length > 1 ? phrase.filter((word) => word.length >= 5).map((word) => [word]) : [];
-    [phrase, ...parts, ...codes].some((variant) => tryPhrase('state', state, variant));
-  }
+  const phrases = index.states.map((state) => [state, tokenize(state).map((token) => token.norm)]);
+  for (const [state, phrase] of phrases) takePhrase('state', state, phrase);
   for (const status of index.statuses) {
     const phrase = tokenize(status).map((token) => token.norm);
-    const longest = [...phrase].sort((a, b) => b.length - a.length)[0];
+    const longest = [...phrase].sort((x, y) => y.length - x.length)[0];
     const variants = [phrase, ...(longest === 'strike' ? [['struck', 'off'], ['struck']] : []), [longest]];
-    variants.some((variant) => tryPhrase('status', status, variant));
+    variants.some((variant) => takePhrase('status', status, variant));
   }
-  return hints;
+  if (!found.some((item) => item.kind === 'state')) {
+    for (let at = 0; at < norms.length; at++) {
+      if (!unknown.has(norms[at]) || taken.has(at)) continue;
+      const spans = phrases.map(([state, phrase]) => [state, findStateSpan(norms, at, phrase, index.stateCodes.get(norms[at]) === state)]);
+      const possible = spans.filter(([, span]) => span);
+      if (possible.length !== 1) continue; // no state, or it could be several
+      const [state, [from, to]] = possible[0];
+      if (from > 0 && take('state', state, from, to - from, false)) break; // never the first word
+    }
+  }
+
+  const rest = tokens
+    .filter((token, at) => !taken.has(at) && !NOISE_WORDS.has(token.norm))
+    .map((token) => token.typed)
+    .join(' ');
+  return { found, rest };
 }
 
-/** Known words that look a little like the ones that matched nothing. */
-function findSuggestions(index, typedWords) {
+/**
+ * If the word at `at` stands for a state, which words belong to it? "bengal" is
+ * West Bengal, and so is all of "west bengl". Returns [from, to) or null.
+ */
+function findStateSpan(norms, at, phrase, isCode) {
+  if (isCode) return [at, at + 1];
+  const k = phrase.findIndex((part, i) => meansStateWord(norms[at], part, i === 0));
+  if (k < 0) return null;
+  let from = at;
+  let to = at + 1;
+  const belongs = (word, part) => part && (part.startsWith(word) || editDistance(word, part, 2) <= maxTypos(word.length));
+  while (from > 0 && belongs(norms[from - 1], phrase[k - (at - from) - 1])) from--;
+  while (to < norms.length && belongs(norms[to], phrase[k + (to - at)])) to++;
+  return [from, to];
+}
+
+/** The start of the word ("ker"), or the word with a spelling mistake ("telengana"). */
+function meansStateWord(word, part, isFirst) {
+  if (word.length < 3 || (part.length < 5 && !isFirst)) return false; // "nadu" alone is too little
+  const typos = maxTypos(word.length);
+  return part.startsWith(word) || editDistance(word, part, typos) <= typos;
+}
+
+/** Is the company in that state, or does it have that status? */
+export const hasTrait = (company, filter) => company[filter.kind] === filter.value;
+
+/**
+ * "Did you mean": known words that look a little like the ones that matched
+ * nothing. Each comes with the search to run instead, and is offered only if
+ * that search finds a company.
+ */
+function findSuggestions(index, text, unmatched) {
   const found = [];
-  for (const typed of typedWords) {
+  for (const typed of unmatched) {
     const word = fold(typed).replace(/[^a-z0-9]/g, '');
     if (word.length < 3 || hasDigit(word)) continue;
-    const allowed = Math.max(2, Math.floor(word.length / 2));
+    const allowed = word.length <= 5 ? 2 : 3;
     for (const [known, info] of index.words) {
       if (FILLER_WORDS.has(known)) continue;
       const distance = editDistance(word, known, allowed);
-      if (distance <= allowed) found.push({ word: info.display, distance });
+      if (distance <= allowed) found.push({ word: info.display, typed, distance });
     }
   }
   found.sort((a, b) => a.distance - b.distance || a.word.localeCompare(b.word));
-  return [...new Set(found.map((item) => item.word))].slice(0, 3);
+  const queries = new Set();
+  for (const { word, typed } of found) {
+    const query = text.replace(typed, word);
+    if (read(index, query).mode === 'match') queries.add(query);
+    else if (unmatched.length > 1) queries.add(word); // the other words fit nothing either
+  }
+  return [...queries].slice(0, 3);
 }
 
 /* ----------------------------------------------------------------- search */
+
+/** Read the text as a name or a number, and rank the companies that fit. */
+function read(index, text) {
+  let parsed = parseQuery(index, text);
+  // "U2" or "19": the start of a number, too short to search on yet. Keep showing
+  // the full list rather than flashing "no company matches" mid-typing.
+  const tooShort = parsed.words.length > 0 && parsed.words.every((word) => word.number && word.upper.length < MIN_NUMBER_LENGTH);
+  if (tooShort || (!parsed.words.length && !parsed.squashed)) {
+    const ranked = index.companies
+      .map((company) => ({ company, score: 0, via: 'name', nameRanges: [], formerRanges: [], cinRange: null }))
+      .sort(byName);
+    return { mode: 'browse', parsed, ranked, tooShort, unmatched: [] };
+  }
+
+  let { mode, matches: ranked } = rank(index, parsed);
+  if (mode !== 'match') {
+    // Nothing fits the words as typed. Read them more loosely before giving up.
+    const looser = parseQuery(index, text, true);
+    const second = rank(index, looser);
+    if (second.mode === 'match') {
+      parsed = looser;
+      ({ mode, matches: ranked } = second);
+    }
+  }
+  const typed = plainText(text);
+  for (const match of ranked) {
+    const name = match.via === 'former' ? match.company.formerName : match.company.name;
+    match.sameText = plainText(name) === typed;
+  }
+  ranked.sort(byRelevance);
+
+  const missed = (word, i) => mode === 'none' || (mode === 'partial' && !word.optional && !ranked[0].matchedWords.has(i));
+  return { mode, parsed, ranked, tooShort, unmatched: parsed.words.filter(missed).map((word) => word.typed) };
+}
 
 /**
  * Search the index.
@@ -595,51 +682,42 @@ function findSuggestions(index, typedWords) {
  *   match        every word fits one name, or the number fits
  *   across       every word fits, but split over the current and former name
  *   near-number  no number fits exactly; these are one or two characters off
- *   partial      only some of the words fit
+ *   partial      no company fits; these fit some of the words
  *   none         nothing fits
+ *
+ * A state or status typed into the box comes back in `typedFilters`, and the
+ * companies that have it are listed first.
  */
 export function search(index, query = '', filters = {}) {
   const text = clean(query).slice(0, MAX_QUERY_LENGTH);
   const state = filters.state ?? '';
   const statuses = new Set(filters.statuses ?? []);
-  let parsed = parseQuery(index, text);
+  let result = read(index, text);
+  let typedFilters = [];
+  let nameText = text;
 
-  // "U2" or "19": the start of a number, too short to search on yet. Keep showing
-  // the full list rather than flashing "no company matches" mid-typing.
-  const tooShort = parsed.words.length > 0 && parsed.words.every((word) => word.number && word.upper.length < MIN_NUMBER_LENGTH);
-
-  let mode = 'browse';
-  let ranked;
-  if (tooShort || (!parsed.words.length && !parsed.squashed)) {
-    ranked = index.companies
-      .map((company) => ({ company, score: 0, via: 'name', nameRanges: [], formerRanges: [], cinRange: null }))
-      .sort(byName);
-  } else {
-    ({ mode, matches: ranked } = rank(index, parsed));
-    if (mode !== 'match') {
-      // Nothing fits the words as typed. Read them more loosely before giving up.
-      const looser = parseQuery(index, text, true);
-      const second = rank(index, looser);
-      if (second.mode === 'match') {
-        parsed = looser;
-        ({ mode, matches: ranked } = second);
-      }
+  if (result.mode === 'partial' || result.mode === 'none') {
+    const { found, rest } = takeTypedFilters(index, result.parsed, result.unmatched);
+    if (found.length) {
+      typedFilters = found;
+      nameText = rest;
+      result = read(index, rest);
     }
-    const typed = plainText(text);
-    for (const match of ranked) {
-      const name = match.via === 'former' ? match.company.formerName : match.company.name;
-      match.sameText = plainText(name) === typed;
-    }
-    ranked.sort(byRelevance);
   }
 
+  let { mode, ranked } = result;
+  if (typedFilters.length) {
+    const traits = (match) => typedFilters.filter((filter) => hasTrait(match.company, filter)).length;
+    ranked.sort((a, b) => traits(b) - traits(a)); // a stable sort: the order within each part is kept
+    if (mode === 'browse') {
+      // Only a state or status was typed: that is what to list.
+      const most = ranked.length ? traits(ranked[0]) : 0;
+      ranked = ranked.filter((match) => traits(match) === most);
+      mode = 'match';
+    }
+  }
+  const { parsed, unmatched, tooShort } = result;
   const top = ranked[0];
-  const unmatched =
-    mode === 'none'
-      ? parsed.words.map((word) => word.typed)
-      : mode === 'partial'
-        ? parsed.words.filter((word, i) => !word.optional && !top.matchedWords.has(i)).map((word) => word.typed)
-        : [];
 
   const inState = (match) => !state || match.company.state === state;
   const inStatus = (match) => !statuses.size || statuses.has(match.company.status);
@@ -655,6 +733,7 @@ export function search(index, query = '', filters = {}) {
 
   return {
     query: text,
+    nameText, // the search without a typed state or status
     mode,
     tooShort,
     total: ranked.length,
@@ -665,10 +744,14 @@ export function search(index, query = '', filters = {}) {
     },
     withoutState: ranked.filter(inStatus).length,
     withoutStatus: ranked.filter(inState).length,
-    respellings: mode === 'match' || mode === 'across' ? findRespellings(index, parsed, top) : [],
+    respellings: [
+      ...(mode === 'match' || mode === 'across' ? findRespellings(index, parsed, top) : []),
+      ...typedFilters.filter((filter) => !filter.exact).map((filter) => ({ typed: filter.typed, readAs: filter.value })),
+    ],
     unmatched,
-    filterHints: mode === 'none' || mode === 'partial' ? findFilterHints(index, parsed, unmatched) : [],
-    suggestions: mode === 'none' ? findSuggestions(index, unmatched) : [],
+    matchedWords: mode === 'partial' ? parsed.words.filter((word) => !word.optional && !unmatched.includes(word.typed)).map((word) => word.typed) : [],
+    typedFilters,
+    suggestions: mode === 'none' || mode === 'partial' ? findSuggestions(index, nameText, unmatched) : [],
   };
 }
 

@@ -6,8 +6,8 @@
 //                                                     shared, and Back undoes a click)
 
 import { parseCsv } from './csv.js';
-import { buildIndex, search, groupByName, MAX_QUERY_LENGTH, CIN_SHAPE } from './search.js';
-import { formatDate, formatCapital, formatRupees, shorten, listWithOr } from './format.js';
+import { buildIndex, search, groupByName, hasTrait, MAX_QUERY_LENGTH, CIN_SHAPE } from './search.js';
+import { formatDate, formatCapital, formatRupees, shorten, listWithOr, listWithAnd } from './format.js';
 
 const DATA_URL = 'data/companies.csv';
 const PAGE_SIZE = 30; // names shown before "Show more"
@@ -24,6 +24,7 @@ const dom = {
   clearFilters: byId('clear-filters'),
   summary: byId('summary'),
   notes: byId('notes'),
+  similar: byId('similar'),
   columns: byId('columns'),
   list: byId('list'),
   empty: byId('empty'),
@@ -199,23 +200,26 @@ function renderFilters(result) {
 function renderSummary(result) {
   const found = result.matches.length;
   const where = filterPhrase();
+  const typed = quote(result.query);
   let text;
   if (result.mode === 'browse') {
     text = found ? (where ? `${countOf(found)} ${where}` : `All ${countOf(found)}, A to Z`) : `No companies ${where}`;
+  } else if (noRealMatch(result)) {
+    text = `No company matches ${typed}`;
   } else if (found) {
-    const verb = result.mode === 'partial' ? (found === 1 ? 'partly matches' : 'partly match') : found === 1 ? 'matches' : 'match';
     text =
       result.mode === 'near-number'
-        ? `${countOf(found)} with a number close to ${quote(result.query)}`
-        : `${countOf(found)} ${verb} ${quote(result.query)}`;
+        ? `${countOf(found)} with a number close to ${typed}`
+        : `${countOf(found)} ${found === 1 ? 'matches' : 'match'} ${quote(result.nameText || result.query)}`;
     if (where) text += ` ${where}`;
-  } else if (result.total) {
-    text = `${quote(result.query)} ${result.total === 1 ? 'matches 1 company, but not' : `matches ${countOf(result.total)}, but none`} ${where}`;
   } else {
-    text = `No company matches ${quote(result.query)}`;
+    text = `${typed} ${result.total === 1 ? 'matches 1 company, but not' : `matches ${countOf(result.total)}, but none`} ${where}`;
   }
   dom.summary.textContent = text;
 }
+
+/** True when no company fits the search. There may still be similar ones to show. */
+const noRealMatch = (result) => result.mode === 'none' || result.mode === 'partial';
 
 /** One sentence per thing the search did that the person did not literally ask for. */
 function renderNotes(result) {
@@ -238,31 +242,31 @@ function renderNotes(result) {
   if (found && result.mode === 'near-number') {
     notes.push(el('p', { class: 'note' }, 'No company has exactly this number. The closest ones are below, with the matching part marked.'));
   }
-  if (found && result.mode === 'partial') {
-    const missing = result.unmatched.map((word) => `“${shorten(word, 30)}”`);
-    notes.push(
-      el('p', { class: 'note' }, `No company matches every word. These match without ${listWithOr(missing).replace(' or ', ' and ')}.`),
-    );
-  }
-  for (const hint of result.filterHints) notes.push(filterHintNote(hint));
+  if (found) notes.push(typedFilterNote(result));
 
-  dom.notes.replaceChildren(...notes);
+  dom.notes.replaceChildren(...notes.filter(Boolean));
 }
 
-function filterHintNote(hint) {
-  const isState = hint.kind === 'state';
-  const label = hint.query
-    ? `Search ${quote(hint.query)} ${isState ? `in ${hint.value}` : `with status ${hint.value}`}`
-    : isState
-      ? `Show companies in ${hint.value}`
-      : `Show ${hint.value} companies`;
-  const apply = () => jump({ query: hint.query, ...(isState ? { state: hint.value } : { statuses: new Set([hint.value]) }) });
-  return el(
-    'p',
-    { class: 'note' },
-    `${hint.value} is a ${isState ? 'state' : 'status'}, so it works better as a filter. `,
-    actionButton(label, apply),
-  );
+/** A state or status was typed with the name: say what that did, and offer it as a filter. */
+function typedFilterNote(result) {
+  const typed = result.typedFilters.filter((filter) => (filter.kind === 'state' ? !view.state : !view.statuses.size));
+  if (!typed.length) return null; // nothing typed, or the filter itself is already on
+  const which = typed.map(({ kind, value }) => (kind === 'state' ? `in ${value}` : `with status ${value}`)).join(' ');
+  const n = result.matches.filter((match) => typed.every((filter) => hasTrait(match.company, filter))).length;
+  const total = result.matches.length;
+  if (!n) return el('p', { class: 'note' }, total === 1 ? `It is not ${which}.` : `None of them is ${which}.`);
+  if (n === total) return el('p', { class: 'note' }, `${n === 1 ? 'It is' : 'All of them are'} ${which}.`);
+
+  const showOnly = () => {
+    const changes = { query: result.nameText };
+    for (const { kind, value } of typed) {
+      if (kind === 'state') changes.state = value;
+      else changes.statuses = new Set([value]);
+    }
+    jump(changes);
+  };
+  const [subject, button] = n === 1 ? [`The one ${which} is`, 'Show only that one'] : [`The ${n} ${which} are`, 'Show only those'];
+  return el('p', { class: 'note' }, `${subject} listed first. `, actionButton(button, showOnly));
 }
 
 function renderList(result, groups) {
@@ -275,8 +279,18 @@ function renderList(result, groups) {
   dom.more.hidden = groups.length <= visible.length;
   dom.moreCount.textContent = `Showing ${shownCompanies} of ${countOf(result.matches.length)}`;
 
-  dom.empty.hidden = visible.length > 0;
-  if (!visible.length) dom.empty.replaceChildren(...(result.total ? hiddenByFilters(result) : nothingFound(result)));
+  // Either there is nothing to show, or what is shown is only similar: say what to do.
+  const similar = result.mode === 'partial' && visible.length > 0;
+  dom.empty.hidden = visible.length > 0 && !similar;
+  if (!dom.empty.hidden) {
+    const hidden = result.total > 0 && !visible.length && !noRealMatch(result);
+    dom.empty.replaceChildren(...(hidden ? hiddenByFilters(result) : nothingFound(result, similar)));
+  }
+  dom.similar.hidden = !similar;
+  if (similar) {
+    const n = result.matches.length;
+    dom.similar.textContent = `${n === 1 ? '1 similar company matches' : `${n} similar companies match`} only ${listWithAnd(result.matchedWords.map((word) => `“${shorten(word, 30)}”`))}`;
+  }
 }
 
 const TWIN_FACTS = ['state', 'incorporated', 'status', 'capital'];
@@ -394,37 +408,41 @@ function hiddenByFilters(result) {
   ];
 }
 
-/** Nothing matched at all: say what to try next. */
-function nothingFound(result) {
-  const steps = [];
-  if (result.suggestions.length) {
-    steps.push(
-      el(
-        'li',
-        {},
-        'Did you mean ',
-        result.suggestions.map((word, i) => [i ? ', ' : '', actionButton(word, () => jump({ query: word }))]),
-        '?',
-      ),
-    );
+/** No company fits: say what to try next. Shorter when similar companies follow. */
+function nothingFound(result, similar) {
+  const sample = () => actionButton(SAMPLE_NUMBER, () => jump({ query: SAMPLE_NUMBER }), 'text-button is-code');
+  const didYouMean =
+    result.suggestions.length > 0 &&
+    result.suggestions.map((query, i) => [i ? ', ' : 'Did you mean ', actionButton(query, () => jump({ query }))]);
+
+  if (similar) {
+    return [
+      didYouMean && el('p', { class: 'did-you-mean' }, didYouMean, '?'),
+      el('p', {}, 'Check the spelling, try a name the company had before, or search by its company number (CIN).'),
+    ].filter(Boolean);
   }
-  steps.push(
-    el('li', {}, 'Check the spelling, or type only the most unusual word of the name.'),
-    el('li', {}, 'If the company was renamed, try the name it had before.'),
-    el('li', {}, 'Search by company number (CIN), for example ', actionButton(SAMPLE_NUMBER, () => jump({ query: SAMPLE_NUMBER }), 'text-button is-code'), '.'),
-  );
+
+  const hiddenSimilar = result.total; // similar companies that the filters leave out
   const filtered = view.state !== '' || view.statuses.size > 0;
   return [
     el('p', {}, `This list has ${countOf(index.size)}. None has a name, former name or number like that.`),
-    el('ul', { class: 'steps' }, steps),
+    el(
+      'ul',
+      { class: 'steps' },
+      didYouMean && el('li', {}, didYouMean, '?'),
+      el('li', {}, 'Check the spelling, or type only the most unusual word of the name.'),
+      el('li', {}, 'If the company was renamed, try the name it had before.'),
+      el('li', {}, 'Search by company number (CIN), for example ', sample(), '.'),
+    ),
     el(
       'div',
       { class: 'actions' },
+      hiddenSimilar > 0 && actionButton(`Clear filters to see ${hiddenSimilar} similar`, () => jump(noFilters()), 'button'),
       actionButton(`Browse all ${countOf(index.size)}`, () => {
         jump({ query: '', ...noFilters() });
         dom.query.focus();
       }, 'button'),
-      filtered && el('span', { class: 'aside' }, 'Clearing the filters will not help here: nothing matches in any state or status.'),
+      filtered && !hiddenSimilar && el('span', { class: 'aside' }, 'Clearing the filters will not help here: nothing matches in any state or status.'),
     ),
   ];
 }
