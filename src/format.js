@@ -40,3 +40,34 @@ export const listWithOr = (items) => joinList(items, 'or');
 
 /** ["a", "b", "c"] → "a, b and c". */
 export const listWithAnd = (items) => joinList(items, 'and');
+
+/* ------------------------------------------- terms of the register, in plain words */
+
+export const STATUS_MEANINGS = {
+  Active: 'On the register and able to do business.',
+  Amalgamated: 'Merged into another company, which took over its business.',
+  'Strike Off': 'Removed from the register. It can no longer do business.',
+  'Under Liquidation': 'Being closed down. What it owns is sold to pay what it owes.',
+};
+
+const LISTINGS = { L: 'Listed on a stock exchange', U: 'Not listed on a stock exchange' };
+const COMPANY_TYPES = { PTC: 'Private company', PLC: 'Public company' };
+
+/**
+ * What each part of a company number says. "U26441RJ1988PLC100137" →
+ * [{ part: 'U', meaning: 'Not listed on a stock exchange' }, ...]
+ * `stateCodes` maps "rj" to "Rajasthan". Returns [] for anything not shaped like a CIN.
+ */
+export function explainCin(cin, stateCodes = new Map()) {
+  const parts = /^([LU])(\d{5})([A-Z]{2})(\d{4})([A-Z]{3})(\d{6})$/.exec(cin ?? '');
+  if (!parts) return [];
+  const [, listing, industry, state, year, type, registration] = parts;
+  return [
+    { part: listing, meaning: LISTINGS[listing] },
+    { part: industry, meaning: 'Industry code' },
+    { part: state, meaning: stateCodes.get(state.toLowerCase()) ?? 'State code' },
+    { part: year, meaning: 'Year it was incorporated' },
+    { part: type, meaning: COMPANY_TYPES[type] ?? 'Type of company' },
+    { part: registration, meaning: 'Registration number' },
+  ];
+}

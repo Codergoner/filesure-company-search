@@ -7,7 +7,7 @@
 
 import { parseCsv } from './csv.js';
 import { buildIndex, search, groupByName, hasTrait, MAX_QUERY_LENGTH, CIN_SHAPE } from './search.js';
-import { formatDate, formatCapital, formatRupees, shorten, listWithOr, listWithAnd } from './format.js';
+import { formatDate, formatCapital, formatRupees, shorten, listWithOr, listWithAnd, explainCin, STATUS_MEANINGS } from './format.js';
 
 const DATA_URL = 'data/companies.csv';
 const PAGE_SIZE = 30; // names shown before "Show more"
@@ -25,6 +25,12 @@ const dom = {
   summary: byId('summary'),
   notes: byId('notes'),
   similar: byId('similar'),
+  about: byId('about'),
+  aboutNumber: byId('about-number'),
+  aboutStatus: byId('about-status'),
+  statusHelp: byId('status-help'),
+  statusHelpButton: byId('status-help-button'),
+  announce: byId('announce'),
   columns: byId('columns'),
   list: byId('list'),
   empty: byId('empty'),
@@ -132,6 +138,7 @@ function render() {
   renderSummary(result);
   renderNotes(result);
   renderList(result, groups);
+  renderAbout(result);
 }
 
 function renderField(result) {
@@ -176,6 +183,28 @@ function buildFilters() {
       ),
     );
   }
+}
+
+const statusDot = (status) => el('span', { class: `dot ${statusClass(status)}`, 'aria-hidden': 'true' });
+
+/** The "?" next to Status: each status in plain words. */
+function buildStatusHelp() {
+  const known = index.statuses.filter((status) => STATUS_MEANINGS[status]);
+  dom.statusHelp.replaceChildren(
+    ...known.map((status) => el('div', {}, el('dt', {}, statusDot(status), status), el('dd', {}, STATUS_MEANINGS[status]))),
+  );
+}
+
+/** With one company left there is room to explain its number and its status. */
+function renderAbout(result) {
+  const only = result.matches.length === 1 && !noRealMatch(result) ? result.matches[0].company : null;
+  const parts = only ? explainCin(only.cin, index.stateCodes) : [];
+  dom.about.hidden = !parts.length;
+  if (!parts.length) return;
+  dom.aboutNumber.replaceChildren(...parts.map(({ part, meaning }) => el('div', {}, el('dt', {}, part), el('dd', {}, meaning))));
+  const meaning = STATUS_MEANINGS[only.status];
+  dom.aboutStatus.hidden = !meaning;
+  dom.aboutStatus.replaceChildren(...(meaning ? [el('strong', {}, `${only.status}: `), meaning] : []));
 }
 
 function renderFilters(result) {
@@ -465,6 +494,10 @@ function wireEvents() {
   });
   dom.state.addEventListener('change', () => jump({ state: dom.state.value }));
   dom.clearFilters.addEventListener('click', () => jump(noFilters()));
+  dom.statusHelpButton.addEventListener('click', () => {
+    dom.statusHelp.hidden = !dom.statusHelp.hidden;
+    dom.statusHelpButton.setAttribute('aria-expanded', String(!dom.statusHelp.hidden));
+  });
   // The example searches under the box are plain buttons in the HTML.
   dom.examples.addEventListener('click', (event) => {
     const example = event.target.closest('[data-query]');
@@ -506,9 +539,11 @@ function wireEvents() {
       button.textContent = copied ? 'Copied' : 'Selected';
     }
     button.classList.add('is-done');
+    dom.announce.textContent = button.textContent === 'Copied' ? `Copied ${button.dataset.cin}` : 'Company number selected';
     setTimeout(() => {
       button.textContent = 'Copy';
       button.classList.remove('is-done');
+      dom.announce.textContent = '';
     }, 1600);
   });
 
@@ -562,6 +597,7 @@ async function start() {
 
   if (!dom.statuses.children.length) {
     buildFilters();
+    buildStatusHelp();
     wireEvents();
   }
   const typedWhileLoading = dom.query.value;

@@ -166,7 +166,8 @@ h1 {
 
 .lede {
   margin-top: 0.625rem;
-  max-width: 38rem;
+  max-width: 52rem;
+  text-wrap: balance; /* no single word left alone on the last line */
   font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
   color: var(--ink-soft);
 }
@@ -247,6 +248,33 @@ h1 {
   cursor: pointer;
 }
 
+/* The "/" shortcut, shown where there is a keyboard and the box is empty and idle. */
+.field-key {
+  display: none;
+  position: absolute;
+  right: 1.125rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+.field-key kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-left: 0.125rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: inherit;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+  .field input:placeholder-shown:not(:focus) ~ .field-key {
+    display: block;
+  }
+}
+
 .field-clear:hover {
   background: var(--violet-wash);
 }
@@ -316,7 +344,59 @@ h1 {
 
 .chips legend {
   float: left;
-  margin-right: 0.625rem;
+  padding: 0;
+  margin-right: 0.375rem;
+}
+
+.help {
+  position: relative;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--violet);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.help:hover,
+.help[aria-expanded='true'] {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: var(--paper);
+}
+
+/* A finger-sized target around a small button. */
+.help::after {
+  content: '';
+  position: absolute;
+  inset: -0.6875rem;
+}
+
+.status-help {
+  display: grid;
+  gap: 0.5rem 2.5rem;
+  margin: 1rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--rule);
+}
+
+.status-help dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-weight: 600;
+}
+
+.status-help dd {
+  margin: 0;
+  padding-left: 1.0625rem;
+  color: var(--ink-soft);
 }
 
 .chips-list {
@@ -683,6 +763,45 @@ mark {
   color: var(--ink-soft);
 }
 
+/* ------------------------------------------- one company: its number, explained */
+
+.about {
+  margin-top: 2rem;
+  color: var(--ink-soft);
+}
+
+.about h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.about strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.number-parts {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.number-parts > div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.375rem;
+}
+
+.number-parts dt {
+  font: 500 1rem/1.4 var(--mono);
+  color: var(--ink);
+}
+
+.number-parts dd {
+  margin: 0;
+}
+
 /* ------------------------------------------------- nothing found / errors */
 
 .panel {
@@ -813,7 +932,37 @@ mark {
   }
 
   .filters-row {
-    gap: 0.75rem 2rem;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .examples {
+    max-width: none;
+  }
+
+  .status-help {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Side by side, in the order they are written in the number. */
+  .number-parts {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .number-parts > div {
+    display: block;
+    flex: 1 1 0;
+    padding-top: 0.5rem;
+    border-top: 2px solid var(--line-strong);
+  }
+
+  .number-parts dt {
+    font-size: 1.125rem;
+  }
+
+  .number-parts dd {
+    font-size: 0.9375rem;
+    line-height: 1.35;
   }
 
   #clear-filters {

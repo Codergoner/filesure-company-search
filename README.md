@@ -33,9 +33,10 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - **Filters by state and status.** Each choice shows how many matches it would give, so a filter never leads to a surprise empty page.
 - **Understands a state or status typed with the name** (`bluepeak trading west bengal`, `kaveriya active`). Those companies move to the top and the rest stay below, so a wrong guess hides nothing.
 - **Says clearly when nothing matches** and what to do: a suggested spelling (offered only if it leads to a company), a company-number example, a reminder about former names. An unknown brand with a common word, such as `Reliance Foods`, is a "no match" too: similar companies are shown, but under that heading. If the filters are what is hiding the matches, it says how many each filter is hiding and offers to drop it.
+- **Explains the register's own terms.** A "?" next to Status says what Amalgamated, Strike Off and the others mean in plain words. When a search comes down to one company, its number is explained part by part (not listed, industry code, state, year, private or public, registration number). A test checks that explanation against the record of every company in the list.
 - **Handles odd input:** nothing typed (the full list, A to Z), punctuation only, one or two digits, 120+ characters, pasted HTML. None of these breaks the layout or the search.
 - A search can be shared: the address bar and the tab title always hold the current search and filters. Clicking a filter, an example or a suggestion can be undone with the Back button; typing is not recorded letter by letter.
-- Works with a keyboard (`/` jumps to the search box, `Esc` clears it) and with a screen reader (result counts are announced; every fact has a label).
+- Works with a keyboard (`/` jumps to the search box, and the box says so; `Esc` clears it) and with a screen reader (result counts and copied numbers are announced; every fact has a label).
 - Follows the device's light or dark setting. On a laptop the column headings stay in view while scrolling, and a company number is shown in its six parts (`U15116 WB 1993 PTC 101096`) while still copying as one string.
 - Loads fast and locked down: the list and the code are fetched in parallel, the page barely moves as it fills in (layout shift 0.005 on a phone-sized screen; under 0.1 counts as good), and a content security policy allows only this site's own files and its two web fonts.
 
@@ -65,8 +66,8 @@ src/app.js      render…()       groups → the page
 | `src/search.js` | The search engine. Knows nothing about the page, so it runs in tests as it is |
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
-| `src/format.js` | Dates, rupees in lakh and crore |
-| `tests/` | 59 tests, most of them against the real list |
+| `src/format.js` | How values are shown: dates, rupees in lakh and crore, what a status or a company number means |
+| `tests/` | 62 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
 
 ## How a search is read
@@ -87,7 +88,7 @@ Typo tolerance only starts when a word is not found as typed. A correctly spelt 
 
 ## How it was checked
 
-**Tests.** `node --test` runs 59 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
+**Tests.** `node --test` runs 62 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
 
 **Do the tests notice a broken rule?** 42 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 42 are now caught.
 
