@@ -36,7 +36,7 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - A search can be shared: the address bar and the tab title always hold the current search and filters. Clicking a filter, an example or a suggestion can be undone with the Back button; typing is not recorded letter by letter.
 - Works with a keyboard (`/` jumps to the search box, `Esc` clears it) and with a screen reader (result counts are announced; every fact has a label).
 - Follows the device's light or dark setting. On a laptop the column headings stay in view while scrolling, and a company number is shown in its six parts (`U15116 WB 1993 PTC 101096`) while still copying as one string.
-- Loads fast and locked down: the list and the code are fetched in parallel, nothing shifts as the page fills in, and a content security policy allows only this site's own files and its two web fonts.
+- Loads fast and locked down: the list and the code are fetched in parallel, the page barely moves as it fills in (layout shift 0.005 on a phone-sized screen; under 0.1 counts as good), and a content security policy allows only this site's own files and its two web fonts.
 
 ## How it works
 
