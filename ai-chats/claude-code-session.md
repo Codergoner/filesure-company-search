@@ -2,9 +2,9 @@
 
 This is the whole conversation in which this project was built, exported from Claude Code's own session file by [`scripts/chat-to-markdown.py`](../scripts/chat-to-markdown.py). Nothing is summarised or reworded.
 
-- Messages typed by me: **6**, each under a `You` heading, in full.
-- Replies from Claude: **33**, in full.
-- Tool calls Claude made (files written, commands run, pages checked): **200**, each in full, with up to 5,000 characters of its output folded underneath.
+- Messages typed by me: **7**, each under a `You` heading, in full.
+- Replies from Claude: **39**, in full.
+- Tool calls Claude made (files written, commands run, pages checked): **222**, each in full, with up to 5,000 characters of its output folded underneath.
 
 Left out, each with a note in its place: what was read from or written to my private notes outside this project, and the few commands that spell out my personal details. Also not included: context the app adds around messages by itself (account details, reminders), and screenshots.
 
@@ -16,6 +16,7 @@ My messages, in order (search the page for `## You` to jump between them):
 4. make it even better the best
 5. now its time to look into it and tell me if the output is good enough or can we push it further
 6. Fix all five
+7. Fix no-space typos
 
 ---
 
@@ -16039,6 +16040,1342 @@ same as local: src/format.js
       "input": {
         "preset": "desktop",
         "colorScheme": "light",
+        "tabId": "seed"
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `mcp__ccd_session_mgmt__export_transcript`**
+
+````json
+{
+  "session_id": "self"
+}
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[resize_window] Viewport set to 375x812 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "refreshed"
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.1s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "results": {
+    "": "All 600 companies, A to Z |  | Aarohan Agro Limited | State Gujarat",
+    "Everline Foods": "1 company matches “Everline Foods” |  | Quillon Agro India Private Limited | State West Bengal",
+    "Reliance Foods": "No company matches “Reliance Foods” |  | Aarohan Foods Private Limited | State Delhi",
+    "bluepeak trading west bengal": "3 companies match “bluepeak trading” | The 2 in West Bengal are listed first. Show only those | Bluepeak Trading Private Limited | State West Bengal",
+    "blupeak tradng": "3 companies match “blupeak tradng” | Read “blupeak” as Bluepeak and “tradng” as Trading. | Bluepeak Trading Private Limited | State West Bengal",
+    "lupeak trading": "No company matches “lupeak trading” |  | Bluepeak Trading India Private Limited | State Kerala",
+    "manthan logistics": "7 companies match “manthan logistics” |  | Manthan Logistics Limited | State Kerala",
+    "manthan logistics telengana": "7 companies match “manthan logistics” | Read “telengana” as Telangana.The 2 in Telangana are listed first. Show only those | Manthan Logistics Private Limited | State Telangana",
+    "tata sons": "No company matches “tata sons” |  | - | -",
+    "u26441 rj 1988 plc 100187": "1 company with a number close to “u26441 rj 1988 plc 100187” | No company has exactly this number. The closest ones are below, with the matching part marked. | Bluepeak Infra India Limited | State Rajasthan",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": "No company matches “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx |  | - | -"
+  },
+  "screen": 375,
+  "shiftOnLoad": 0.00454997694678347,
+  "shiftWhenForced": 0.223,
+  "tooWide": []
+}
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… - Company search" ("https://codergoner.github.io/filesure-company-search/?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+- Viewport: emulating 375x
+[… 1,239 more characters of output not shown]
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__ccd_session_mgmt__export_transcript</code></summary>
+
+````
+Exported this session's transcript "Companies data and search" to /Users/chetanreddy/Downloads/session-export-1798468157630.zip (15 MB, 15870229 bytes). The zip holds the conversation transcript, its subagent transcripts and session metadata, not the app's logs; nothing was uploaded.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Correct the README wording, convert the final export, run all three leak checks, and find my preview server
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; N=/Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/memory; TR=/Users/chetanreddy/Desktop/TradeGrid/internship-tracker.md
+rm -rf "$S/export6" && mkdir -p "$S/export6" && cd "$S/export6" && unzip -q -o /Users/chetanreddy/Downloads/session-export-1798468157630.zip && cd "$P" && /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+p = pathlib.Path('README.md'); s = p.read_text(); old = "nothing shifts as the page fills in,"; assert s.count(old) == 1
+p.write_text(s.replace(old, "the page barely moves as it fills in (layout shift 0.005 on a phone-sized screen; under 0.1 counts as good),"))
+EOF
+/opt/anaconda3/bin/python3 -I scripts/chat-to-markdown.py "$S/export6/transcript.jsonl" ai-chats/claude-code-session.md "$N"/*.md "$TR" || exit 1
+M=ai-chats/claude-code-session.md
+/opt/anaconda3/bin/python3 -I "$S/an/leakcheck.py" "$M" "$N"/*.md "$TR" | grep -v ' 0 found' | grep found | sort | uniq -c > "$S/o1" & /opt/anaconda3/bin/python3 -I "$S/an/leakcheck2.py" "$M" "$N/internship-hunt.md" "$TR" > "$S/o2" & /opt/anaconda3/bin/python3 -I "$S/an/leakshow.py" "$M" "$N"/*.md "$TR" > "$S/o3" & wait; cat "$S/o1" "$S/o2" "$S/o3"; sed -n '1,24p' "$M" | cut -c1-200; echo "left out: private notes $(grep -cF '[Left out: private notes from outside this project.]' $M), listed commands $(grep -cE '^\[Left out: It ' $M)"; lsof -ti tcp:4173 | xargs ps -o pid=,command= -p | cut -c1-90
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+[Left out: private notes from outside this project.]
+````
+
+</details>
+
+Clean on all three checks. The overlaps are only file paths, links and tool names, and "Fi******" is FileSure itself. Pushing it, then checking GitHub can actually display a file this size.
+
+**Tool call: `Bash`**
+
+Stop my preview server, commit the chat export and README fix, and push
+
+````bash
+kill 77324; cd /Users/chetanreddy/Desktop/TradeGrid/filesure-company-search && git add -A && git commit -q -m "Refresh the AI chat export; correct a README claim
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" && git push 2>&1 | tail -1 && git status -sb | head -2
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 6,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const m = document.querySelector('article.markdown-body'); return { title: document.title, rendered: !!m, headings: m ? [...m.querySelectorAll('h2')].filter((h) => /^You/.test(h.textContent)).map((h) => h.textContent) : [], length: m?.textContent.length ?? 0, end: m?.textContent.trim().slice(-160), notice: (document.body.innerText.match(/[^\\n]*(too big|too large|truncated|can.t show|View raw)[^\\n]*/gi) || []).slice(0, 5) }; })()"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+f3a55f6..dc8dbe7  main -> main
+## main...origin/main
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (1 screenshot not embedded)</summary>
+
+````
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… - Company search" ("https://codergoner.github.io/filesure-company-search/?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+[navigate] navigated to https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+[computer:wait] waited 6s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+[javascript_tool:javascript_exec] {
+  "end": "  \"tabId\": \"seed\"\n      }\n    }\n  ]\n}Copy code to clipboard\nTool call: mcp__ccd_session_mgmt__export_transcript\n{\n  \"session_id\": \"self\"\n}Copy code to clipboard",
+  "headings": [
+    "You (2026-12-27 16:55 UTC)",
+    "You (2026-12-27 17:28 UTC)",
+    "You (2026-12-27 17:30 UTC, sent while Claude was working)",
+    "You (2026-12-27 17:37 UTC)",
+    "You (2026-12-28 11:05 UTC)",
+    "You (2026-12-28 11:11 UTC)"
+  ],
+  "length": 647174,
+  "notice": [
+    "M=ai-chats/claude-code-session.md && wc -c \"$M\" && echo \"placeholders hiding content: $(grep -c 'private notes file outside this project. Its contents' $M)\" && echo \"truncated outputs: $(grep -c 'more characters of output not shown' $M)\" && echo \"--- hidden tool calls (what each was for) ---\" && grep -B6 'private notes file outside this project. Its contents' \"$M\" | grep -v '^--$' | grep -v '^$' | grep -v 'private notes file' | sort | uniq -c | sort -rn | cut -c1-190 | head -30; echo \"--- headings by speaker ---\"; grep -E '^## (You|Claude)' \"$M\" | sed 's/ (.*//' | sort | uniq -c; echo \"--- stray headings that break the outline ---\"; grep -nE '^## ' \"$M\" | grep -vE '## (You|Claude)' | head -5"
+  ],
+  "rendered": true,
+  "title": "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search"
+}
+
+(captured at origin https://github.com)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+[computer:screenshot] Screenshot size: 606x454 0.5-scale view; coordinate frame: 1211x908.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798468206329-rh95hs.jpg]
+````
+
+</details>
+
+GitHub renders the whole chat, with all six of your messages. (That "failed" notice is just my preview server, which I stopped on purpose.) Last check: the test run on GitHub.
+
+**Tool call: `Bash`**
+
+Check that the tests and the page deployment passed on GitHub for the latest commits
+
+````bash
+for i in $(seq 1 9); do R=$(curl -s --max-time 8 "https://api.github.com/repos/Codergoner/filesure-company-search/actions/runs?per_page=6" | /opt/anaconda3/bin/python3 -I -c "import json,sys; [print(r['name'], '|', r['head_sha'][:7], '|', r['status'], '|', r['conclusion']) for r in json.load(sys.stdin).get('workflow_runs', []) if r['head_sha'].startswith(('dc8dbe7','f3a55f6'))]"); echo "$R" | grep -q 'in_progress\|queued' || break; sleep 5; done; echo "$R"; curl -s --max-time 8 https://raw.githubusercontent.com/Codergoner/filesure-company-search/main/README.md | grep -c 'barely moves'
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Tests | dc8dbe7 | completed | success
+pages build and deployment | dc8dbe7 | completed | success
+Tests | f3a55f6 | completed | success
+pages build and deployment | f3a55f6 | completed | success
+1
+````
+
+</details>
+
+All five are fixed and live, and the tests pass on GitHub.
+
+| Problem | Now |
+|---|---|
+| Page too wide on phones | It fits at all 11 widths I tried, from 320 to 1440px. I put the old bug back to prove the check can catch it. |
+| Typed state ignored | That state's companies come first in 281 of 281 searches, up from 88. This also works for codes ("MH"), misspellings ("telengana") and statuses ("active"). |
+| "Reliance Foods" showed 49 matches | It now says "No company matches" first, with similar companies below. "lupeak trading" asks "Did you mean Bluepeak trading?" |
+| README overclaimed | The wrong claims are corrected. There are now 55 tests, and they caught all 35 rules I broke on purpose. |
+| Chat export hid too much | It now hides only your private notes and three commands containing private details, each with a reason. I found no phone number, email, address or birth date in it. |
+
+**Still not perfect:**
+- A name typed with no spaces *and* a typo is found only about half the time.
+- I haven't tested Safari, Firefox or a real phone, so open it on yours once.
+
+**Left for you, by Wednesday 30 December, 11:59 pm India time:**
+1. **Use the page for ten minutes** and tell me what you'd change and why. FileSure reads your messages for the 35 steering points, and there are only six short ones so far.
+2. **Record the video.** The README's "Problems found" table lists real mistakes you can show, including the phone bug I had wrongly reported as fine.
+3. **Submit** the [live page](https://codergoner.github.io/filesure-company-search/), the [code](https://github.com/Codergoner/filesure-company-search), the [AI chat](https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md) and the video.
+
+**Also worth knowing:**
+- The published chat stops just before the final checks, so ask me to refresh it before you submit.
+- Your Downloads folder has six `session-export` zips containing your private notes. Don't upload them.
+- GitHub says your account must have two-factor authentication after 3 January.
+
+What's the first thing you'd change after using it?
+
+
+---
+
+## You (2026-12-28 17:20 UTC)
+
+> Fix no-space typos
+
+
+---
+
+## Claude
+
+On it. First a baseline to measure against, covering the joined-name failures and a list of real company names that must stay "no match", so the fix doesn't start inventing matches.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "intro": "I'll make names typed without spaces work even with a typo, check it invents no false matches, and update the live page.",
+  "items": [
+    {
+      "content": "Measure today's failures and false matches",
+      "status": "in_progress"
+    },
+    {
+      "content": "Fix how joined words are cut",
+      "status": "pending"
+    },
+    {
+      "content": "Add tests and rerun every check",
+      "status": "pending"
+    },
+    {
+      "content": "Check it in the browser",
+      "status": "pending"
+    },
+    {
+      "content": "Update README and chat, republish, recheck",
+      "status": "pending"
+    }
+  ],
+  "scope": "continuation"
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan shown (5 steps). If a plan the user agreed has steps left, end your answer on whether to go on with it.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Measure how joined names with typos do today, and which outside names are wrongly matched
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && git status -sb | head -3
+cat > "$S/an/joined.mjs" <<'EOF'
+import { readFileSync } from 'node:fs';
+const root = process.argv[2];
+const { parseCsv } = await import(root + '/src/csv.js'); const { buildIndex, search, groupByName } = await import(root + '/src/search.js');
+const index = buildIndex(parseCsv(readFileSync(root + '/data/companies.csv', 'utf8')));
+let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; const pick = (n) => Math.floor(rnd() * n);
+const strip = (n) => n.replace(/\s*\(?\b(India|Private|Limited|Pvt|Ltd)\b\)?/g, '').trim(); const L = 'abcdefghijklmnopqrstuvwxyz';
+const dmg = (w) => { const at = pick(w.length), k = pick(4); if (k === 0) return w.slice(0, at) + w.slice(at + 1); if (k === 1 && at < w.length - 1) return w.slice(0, at) + w[at + 1] + w[at] + w.slice(at + 2); if (k === 2) return w.slice(0, at) + L[pick(26)] + w.slice(at + 1); return w.slice(0, at) + w[at] + w.slice(at); };
+function run(label, make, rounds = 3) { let n = 0, one = 0, five = 0, real = 0; const miss = []; for (let r = 0; r < rounds; r++) for (const c of index.companies) { const q = make(c); if (!q) continue; n++; const res = search(index, q); const at = groupByName(res.matches, index).findIndex((g) => g.items.some((i) => i.company.id === c.id)); if (at === 0) one++; if (at >= 0 && at < 5) five++; else if (miss.length < 6) miss.push(`${q} [${res.mode} ${res.matches.length}]`); if (res.mode === 'match') real++; } const p = (x) => (100 * x / n).toFixed(1).padStart(5) + '%'; console.log(label.padEnd(42), String(n).padStart(5), 'first', p(one), 'top5', p(five), 'match', p(real)); if (miss.length) console.log('     missed:', miss.join(' | ')); }
+const j = (n) => n.replace(/[\s()]/g, '');
+run('with a space, one typo (the target)', (c) => dmg(strip(c.name)));
+run('no space, spelt right', (c) => j(strip(c.name)), 1);
+run('no space, one typo', (c) => dmg(j(strip(c.name))));
+run('no space, two typos', (c) => dmg(dmg(j(strip(c.name)))));
+run('whole name joined, spelt right', (c) => j(c.name), 1);
+run('whole name joined, one typo', (c) => dmg(j(c.name)));
+run('whole name joined, PvtLtd, one typo', (c) => dmg(j(strip(c.name))) + 'PvtLtd');
+run('joined, rest typed normally', (c) => dmg(j(strip(c.name))) + c.name.slice(strip(c.name).length), 1);
+run('old name joined, one typo', (c) => c.formerName && dmg(j(strip(c.formerName))));
+// Names that are not in the list: none of these may become a match.
+const others = 'Reliance Infosys Wipro HDFC Tata Godrej Mahindra Bajaj Hindalco Vedanta Nestle Britannia Marico Dabur Cipla Lupin Biocon Zomato Swiggy Flipkart Paytm Ola Byjus Freshworks Zerodha Groww Nykaa Meesho Razorpay Cred Dream11 PolicyBazaar IndiaMart MakeMyTrip BigBasket Grofers Blinkit Dunzo Delhivery BlueDart Ecom Rivigo Bluestar Bluestone Agrotech Agrostar Foodpanda Steelcase Softwareone Healthkart Healthians Pharmeasy Tradeindia Infotech Infratech Infrasoft Electrosteel Chemplast Packwell Textron Logicash Manappuram Muthoot Kalyan Titan Voltas Havells Crompton Electrica Everest Evergreen Everready Lotuspay Lotusherbals Falconbrick Westside Westlife Girnarsoft Girias Orchidpharma Zephyrsoft Harbourline Quillbot Tarangtech Devyani Indraprastha Indrajal Kaveriseeds Vasundharadairy Yashoda Chandan Parvati Udaipur Rangoli Jaldapara Nilgiris Aarogya Sahyadrifarms Manthansystems'.split(' ');
+const hit = others.map((q) => [q, search(index, q)]).filter(([, r]) => r.mode === 'match').map(([q, r]) => `${q}→${r.matches[0].company.name.replace(/ (Private )?Limited/, '')}(${r.matches.length})`);
+console.log(`\n${others.length} outside names, ${hit.length} read as a match:`, hit.join(', '));
+const t = performance.now(); for (let i = 0; i < 50; i++) for (const q of ['bluepuakinfra', 'kaveriyatradign', 'vasundhrachemicalsprivatelimited', 'x'.repeat(120), 'abcdefghij'.repeat(12)]) search(index, q); console.log(`average ${((performance.now() - t) / 250).toFixed(2)} ms per joined search`);
+let worst = 0, wq = ''; for (const q of ['x'.repeat(120), 'abcdefghij'.repeat(12), 'agro'.repeat(30), 'limitedprivate'.repeat(8), 'steelfodsagr'.repeat(10)]) { const a = performance.now(); search(index, q); const ms = performance.now() - a; if (ms > worst) { worst = ms; wq = q.slice(0, 14); } } console.log(`slowest long input ${worst.toFixed(1)} ms (${wq}…)`);
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); "$R/$G/runtime/bin/node" "$S/an/joined.mjs" "$P" | tee "$S/joined-before.txt"; sed -n '/^\/\*\* "bluepeaktrading"/,/^}/p' src/search.js
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+## main...origin/main
+with a space, one typo (the target)         1800 first  61.2% top5  98.7% match  99.4%
+     missed: OrchidalexTrading [match 31] | DevgiridInfra [match 32] | VasundhrabInfra [match 37] | GirnardInfra [match 24] | BluepeakwSoftware [match 25] | KaveriyakSteels [match 28]
+no space, spelt right                        600 first  62.3% top5 100.0% match 100.0%
+no space, one typo                          1800 first   4.3% top5  17.9% match  48.4%
+     missed: ChandikaTexttiles [match 20] | BluepakInfra [none 0] | KaeriyaTrading [none 0] | QuialonAgro [none 0] | MantfanLogistics [none 0] | SahyadiryaHealthcare [none 0]
+no space, two typos                         1800 first   1.4% top5   7.7% match  24.6%
+     missed: ChandikkaTexxtiles [none 0] | BquepeakInnfra [none 0] | eavriyaTrading [none 0] | QilloAgro [none 0] | ParvtatiyaTrading [none 0] | ManthaanLogisstics [none 0]
+whole name joined, spelt right               600 first   5.3% top5  31.0% match 100.0%
+     missed: ChandikaTextilesPrivateLimited [match 20] | BluepeakInfraIndiaLimited [match 25] | KaveriyaTradingIndiaPrivateLimited [match 28] | ParvatiyaTradingPrivateLimited [match 35] | ManthanLogisticsPrivateLimited [match 33] | SahyadriyaLogisticsIndiaPrivateLimited [match 24]
+whole name joined, one typo                 1800 first   3.3% top5  22.1% match  72.1%
+     missed: ChandikaTextiesPrivateLimited [match 20] | BluepeakInraIndiaLimited [match 25] | KaveriyaTradingIndiaPrivateLimted [match 28] | puillonAgroIndiaPrivateLimited [none 0] | ParvatiyaTradingPrivateiLmited [match 35] | ManthanLogisticsPrivtaeLimited [match 33]
+whole name joined, PvtLtd, one typo         1800 first   1.9% top5  14.1% match  47.6%
+     missed: ChandikaTextilessPvtLtd [match 20] | BluepeakenfraPvtLtd [match 25] | baveriyaTradingPvtLtd [none 0] | ParvatiiaTradingPvtLtd [none 0] | ManthanLogisticcsPvtLtd [match 33] | SnhyadriyaHealthcarePvtLtd [none 0]
+joined, rest typed normally                  600 first   7.7% top5  27.8% match  50.3%
+     missed: ChandikaTextlies Private Limited [match 20] | BlueceakInfra India Limited [none 0] | KaveriaTrading India Private Limited [none 0] | QuillnoAgro India Private Limited [none 0] | ParvatiyaTradiing Private Limited [match 35] | ManthanLogisticss Private Limited [match 33]
+old name joined, one typo                    270 first   0.4% top5   5.6% match  46.7%
+     missed: EverlineFooods [match 27] | HarbourlyEectricals [match 34] | UddayanHealthcare [none 0] | UdayanElectricaals [match 34] | VasundhrTarading [none 0] | ParvatiyaLogisticcs [match 35]
+
+99 outside names, 15 read as a match: IndiaMart→Aarohan Chemicals India(211), Agrotech→Aarohan Agro(59), Agrostar→Aarohan Agro(59), Softwareone→Aarohan Software(45), Healthkart→Bluepeak Healthcare(65), Infratech→Aarohan Infra (India)(51), Electrica→Aarohan Electricals India(56), Girnarsoft→Girnar Software(1), Quillbot→Quillon Agro India(31), Yashoda→Yashodeep Agro India(32), Parvati→Parvatiya Agro India(35), Rangoli→Rangoliya Agro India(26), Jaldapara→Jaldhara Agro India(24), Nilgiris→Nilgirica Agro India(17), Manthansystems→Manthan Agro India(33)
+average 0.22 ms per joined search
+slowest long input 0.6 ms (limitedprivate…)
+/** "bluepeaktrading" → "bluepeak" + "trading": cut a typed word that is two known ones. */
+function splitJoinedWords(tokens, words) {
+  const out = [];
+  for (const token of tokens) {
+    const word = token.norm;
+    let parts = null;
+    if (!hasDigit(word) && word.length >= 6 && !startsAnyWord(word, words)) {
+      for (let cut = 2; cut <= word.length - 2 && !parts; cut++) {
+        const left = tokenize(word.slice(0, cut))[0]?.norm;
+        const right = tokenize(word.slice(cut))[0]?.norm;
+        if (left && right && words.has(left) && (words.has(right) || startsAnyWord(right, words))) {
+          parts = [left, right];
+        }
+      }
+    }
+    if (parts) out.push(...parts.map((norm) => ({ norm, typed: norm })));
+    else out.push(token);
+  }
+  return out;
+}
+````
+
+</details>
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 2 of 5 is in progress.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Replace the joined-word step, then compare allowing two or three typos on matches, false matches and speed
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+p = pathlib.Path('src/search.js'); s = p.read_text()
+a = s.index('/** "bluepeaktrading" → "bluepeak" + "trading": cut a typed word that is two known ones. */')
+b = s.index("function parseQuery(index, text, loose = false) {")
+s = s[:a] + '''/**
+ * Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd".
+ * A word that is already understood on its own is only cut if every piece is
+ * spelt right, so a plain misspelling is never torn into two words.
+ */
+function splitJoinedWords(tokens, words) {
+  return tokens.flatMap((token) => {
+    const word = token.norm;
+    if (hasDigit(word) || word.length < 6 || startsAnyWord(word, words)) return token;
+    const cut = cutIntoKnownWords(word, words);
+    if (!cut) return token;
+    // A guess at a much shorter word ("bluepakinfra" for "Bluepeak") leaves letters unexplained.
+    const understood = [...findCandidates(word, words).keys()].some((known) => known.length >= word.length - 2);
+    if (cut.typos > 0 && understood) return token;
+    const typed = token.typed.length === word.length ? token.typed : word;
+    return cut.pieces.map(([start, end]) => ({ norm: tokenize(word.slice(start, end))[0].norm, typed: typed.slice(start, end) }));
+  });
+}
+
+/**
+ * Read a run of letters as known words, back to back, with as few typos as
+ * possible. Works left to right: best[i] is the best reading of the first i
+ * letters, and each known word that fits next extends it.
+ * Returns { typos, pieces: [[start, end], ...] }, or null if it takes too many typos.
+ */
+function cutIntoKnownWords(word, words) {
+  const longest = Math.max(...[...words.keys()].map((known) => known.length));
+  const best = new Array(word.length + 1).fill(null);
+  best[0] = { typos: 0, pieces: [] };
+  for (let start = 0; start < word.length; start++) {
+    if (!best[start]) continue;
+    for (let end = start + 2; end <= Math.min(word.length, start + longest + 2); end++) {
+      const typos = best[start].typos + typosInPiece(word.slice(start, end), words, end === word.length);
+      const pieces = best[start].pieces.length + 1;
+      const other = best[end];
+      if (typos > MAX_JOINED_TYPOS) continue;
+      if (other && (other.typos < typos || (other.typos === typos && other.pieces.length <= pieces))) continue;
+      best[end] = { typos, pieces: [...best[start].pieces, [start, end]] };
+    }
+  }
+  const whole = best[word.length];
+  return whole && whole.pieces.length > 1 ? whole : null;
+}
+
+/** How far is this piece from the nearest known word? Infinity if nothing is near. */
+function typosInPiece(piece, words, isLast) {
+  if (words.has(tokenize(piece)[0].norm)) return 0; // also "pvt" and "ltd"
+  if (isLast && startsAnyWord(piece, words)) return 0; // still typing the last word
+  const allowed = maxTypos(piece.length);
+  let fewest = Infinity;
+  if (allowed) {
+    for (const known of words.keys()) {
+      const distance = editDistance(piece, known, allowed);
+      if (distance <= allowed && distance < fewest) fewest = distance;
+    }
+  }
+  return fewest;
+}
+
+''' + s[b:]
+old = "// Fewer characters than this is not enough of a company number to search on."; assert s.count(old) == 1
+s = s.replace(old, "// How many typos to forgive in a name typed without any spaces.\nconst MAX_JOINED_TYPOS = 2;\n" + old)
+p.write_text(s)
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); export PATH="$R/$G/runtime/bin:$PATH"
+for n in 2 3; do D="$S/try$n"; rm -rf "$D"; mkdir -p "$D"; cp -R src data package.json "$D/"; sed -i '' "s/^const MAX_JOINED_TYPOS = .*/const MAX_JOINED_TYPOS = $n;/" "$D/src/search.js"; done
+(node "$S/an/joined.mjs" "$S/try2" > "$S/j2") & (node "$S/an/joined.mjs" "$S/try3" > "$S/j3") & (node --test 2>&1 | grep -E '^✖|^ℹ (pass|fail)' > "$S/o1") & wait
+echo "=== allowing 2 typos"; cat "$S/j2"; echo; echo "=== allowing 3 typos"; grep -v missed "$S/j3"; echo; cat "$S/o1"
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+=== allowing 2 typos
+with a space, one typo (the target)         1800 first  62.3% top5 100.0% match  99.4%
+no space, spelt right                        600 first  62.3% top5 100.0% match 100.0%
+no space, one typo                          1800 first  62.3% top5 100.0% match 100.0%
+no space, two typos                         1800 first  57.3% top5  91.7% match  93.8%
+     missed: QilloAgro [none 0] | nathanLogistics [none 0] | Sahyadriyaradig [match 24] | ArohnaSteels [none 0] | YashodepAgo [none 0] | DevigrCihemicals [none 0]
+whole name joined, spelt right               600 first  98.7% top5 100.0% match 100.0%
+whole name joined, one typo                 1800 first  98.4% top5 100.0% match 100.0%
+whole name joined, PvtLtd, one typo         1800 first  64.8% top5  99.8% match 100.0%
+     missed: HarbourlEylectricalsPvtLtd [match 7] | arbourlyElectricalsPvtLtd [match 7] | HarbjurlyElectricalsPvtLtd [match 7]
+joined, rest typed normally                  600 first  98.5% top5 100.0% match 100.0%
+old name joined, one typo                    270 first  14.4% top5  97.0% match 100.0%
+     missed: HarbourlyEectricals [match 7] | UdayanAgo [match 34] | HarbourlyElectircals [match 7] | HabourlyElectricals [match 7] | HarbourlyAro [match 34] | HarbourlyElecricals [match 7]
+
+99 outside names, 16 read as a match: IndiaMart→Aarohan Chemicals India(211), Agrotech→Aarohan Agro(59), Agrostar→Tarangini Agro(2), Softwareone→Aarohan Software(45), Healthkart→Bluepeak Healthcare(65), Infratech→Chandika Infra(1), Electrica→Aarohan Electricals India(56), Girnarsoft→Girnar Software(1), Quillbot→Quillon Agro India(31), Indrajal→Jaldhara Infra(7), Yashoda→Yashodeep Agro India(32), Parvati→Parvatiya Agro India(35), Rangoli→Rangoliya Agro India(26), Jaldapara→Jaldhara Agro India(24), Nilgiris→Nilgirica Agro India(17), Manthansystems→Manthan Agro India(33)
+average 0.44 ms per joined search
+slowest long input 4.3 ms (limitedprivate…)
+
+=== allowing 3 typos
+with a space, one typo (the target)         1800 first  62.3% top5 100.0% match  99.4%
+no space, spelt right                        600 first  62.3% top5 100.0% match 100.0%
+no space, one typo                          1800 first  62.3% top5 100.0% match 100.0%
+no space, two typos                         1800 first  59.3% top5  95.1% match  97.0%
+whole name joined, spelt right               600 first  98.7% top5 100.0% match 100.0%
+whole name joined, one typo                 1800 first  98.6% top5 100.0% match 100.0%
+whole name joined, PvtLtd, one typo         1800 first  64.8% top5  99.8% match 100.0%
+joined, rest typed normally                  600 first  98.5% top5 100.0% match 100.0%
+old name joined, one typo                    270 first  14.4% top5  97.0% match 100.0%
+
+99 outside names, 16 read as a match: IndiaMart→Aarohan Chemicals India(211), Agrotech→Aarohan Agro(59), Agrostar→Tarangini Agro(2), Softwareone→Aarohan Software(45), Healthkart→Bluepeak Healthcare(65), Infratech→Chandika Infra(1), Electrica→Aarohan Electricals India(56), Girnarsoft→Girnar Software(1), Quillbot→Quillon Agro India(31), Indrajal→Jaldhara Infra(7), Yashoda→Yashodeep Agro India(32), Parvati→Parvatiya Agro India(35), Rangoli→Rangoliya Agro India(26), Jaldapara→Jaldhara Agro India(24), Nilgiris→Nilgirica Agro India(17), Manthansystems→Manthan Agro India(33)
+average 0.43 ms per joined search
+slowest long input 4.0 ms (limitedprivate…)
+
+ℹ pass 55
+ℹ fail 0
+[This command modified 1 file you've previously read: src/search.js. Call Read before editing.]
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Tighten unfinished endings, then compare false matches on 18,000 outside words before and after
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+p = pathlib.Path('src/search.js'); s = p.read_text()
+def sub(old, new):
+    global s
+    assert s.count(old) == 1, (old[:70], s.count(old)); s = s.replace(old, new)
+sub("      const typos = best[start].typos + typosInPiece(word.slice(start, end), words, end === word.length);\n",
+    "      const piece = word.slice(start, end);\n      // The last word may be unfinished: \"bluepeaktr\". Next to a typo, a letter or two is too little to go on.\n      const unfinished = end === word.length && startsAnyWord(piece, words) && (best[start].typos === 0 || piece.length >= 4);\n      const typos = best[start].typos + (unfinished ? 0 : typosInPiece(piece, words));\n")
+sub("function typosInPiece(piece, words, isLast) {", "function typosInPiece(piece, words) {")
+sub("  if (isLast && startsAnyWord(piece, words)) return 0; // still typing the last word\n", "")
+p.write_text(s)
+EOF
+cat > "$S/an/outside.mjs" <<'EOF'
+// How often is something that is not in the list read as a match? English words and joined pairs of them.
+import { readFileSync } from 'node:fs'; const root = process.argv[2];
+const { parseCsv } = await import(root + '/src/csv.js'); const { buildIndex, search } = await import(root + '/src/search.js');
+const index = buildIndex(parseCsv(readFileSync(root + '/data/companies.csv', 'utf8'))); let seed = 11; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const dict = readFileSync('/usr/share/dict/words', 'utf8').split('\n').filter((w) => /^[a-z]{4,14}$/.test(w)); const word = () => dict[Math.floor(rnd() * dict.length)];
+const go = (label, make, n) => { const hits = []; for (let i = 0; i < n; i++) { const q = make(); if (search(index, q).mode === 'match') hits.push(q); } console.log(label.padEnd(26), `${hits.length} of ${n}`, hits.slice(0, 7).join(' ')); };
+go('single words, 8+ letters', () => { let w; do w = word(); while (w.length < 8); return w; }, 6000); go('two words joined', () => word() + word(), 6000);
+const trade = ['foods', 'steels', 'agro', 'infra', 'software', 'trading']; go('word joined with a trade', () => word() + trade[Math.floor(rnd() * 6)], 6000);
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); export PATH="$R/$G/runtime/bin:$PATH"
+D="$S/try0"; rm -rf "$D"; mkdir -p "$D/src"; cp -R data package.json "$D/"; for f in search text csv; do git show HEAD:src/$f.js > "$D/src/$f.js"; done
+for n in 2 3; do D="$S/try$n"; cp src/*.js "$D/src/"; sed -i '' "s/^const MAX_JOINED_TYPOS = .*/const MAX_JOINED_TYPOS = $n;/" "$D/src/search.js"; done
+for n in 0 2 3; do (node "$S/an/outside.mjs" "$S/try$n" > "$S/f$n") & done; for n in 2 3; do (node "$S/an/joined.mjs" "$S/try$n" | grep -vE 'missed' > "$S/j$n") & done; wait
+echo "=== outside words: before"; cat "$S/f0"; echo "=== 2 typos"; cat "$S/f2"; echo "=== 3 typos"; cat "$S/f3"; echo; echo "=== joined names, 2"; cat "$S/j2"; echo "=== joined names, 3"; sed -n 4p "$S/j3"; grep outside "$S/j3"
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+=== outside words: before
+single words, 8+ letters   7 of 6000 xanthane stradine infracephalic infrasutral infraprotein infracaudal logistic
+two words joined           1 of 6000 foodstuffhomomorphic
+word joined with a trade   1 of 6000 foodstuffagro
+=== 2 typos
+single words, 8+ letters   7 of 6000 xanthane stradine infracephalic infrasutral infraprotein infracaudal logistic
+two words joined           1 of 6000 foodstuffhomomorphic
+word joined with a trade   2 of 6000 pyruvatefoods foodstuffagro
+=== 3 typos
+single words, 8+ letters   7 of 6000 xanthane stradine infracephalic infrasutral infraprotein infracaudal logistic
+two words joined           1 of 6000 foodstuffhomomorphic
+word joined with a trade   5 of 6000 pyruvatefoods indusialagro foodstuffagro menthoneagro suillineagro
+
+=== joined names, 2
+with a space, one typo (the target)         1800 first  62.3% top5 100.0% match  99.4%
+no space, spelt right                        600 first  62.3% top5 100.0% match 100.0%
+no space, one typo                          1800 first  62.3% top5 100.0% match 100.0%
+no space, two typos                         1800 first  57.2% top5  91.6% match  93.8%
+whole name joined, spelt right               600 first  98.7% top5 100.0% match 100.0%
+whole name joined, one typo                 1800 first  98.4% top5 100.0% match 100.0%
+whole name joined, PvtLtd, one typo         1800 first  64.8% top5  99.8% match 100.0%
+joined, rest typed normally                  600 first  98.5% top5 100.0% match 100.0%
+old name joined, one typo                    270 first  14.4% top5  97.0% match 100.0%
+
+99 outside names, 15 read as a match: IndiaMart→Aarohan Chemicals India(211), Agrotech→Aarohan Agro(59), Agrostar→Aarohan Agro(59), Softwareone→Aarohan Software(45), Healthkart→Bluepeak Healthcare(65), Infratech→Aarohan Infra (India)(51), Electrica→Aarohan Electricals India(56), Girnarsoft→Girnar Software(1), Quillbot→Quillon Agro India(31), Yashoda→Yashodeep Agro India(32), Parvati→Parvatiya Agro India(35), Rangoli→Rangoliya Agro India(26), Jaldapara→Jaldhara Agro India(24), Nilgiris→Nilgirica Agro India(17), Manthansystems→Manthan Agro India(33)
+average 0.47 ms per joined search
+slowest long input 4.6 ms (limitedprivate…)
+=== joined names, 3
+no space, two typos                         1800 first  59.2% top5  95.0% match  97.0%
+99 outside names, 15 read as a match: IndiaMart→Aarohan Chemicals India(211), Agrotech→Aarohan Agro(59), Agrostar→Aarohan Agro(59), Softwareone→Aarohan Software(45), Healthkart→Bluepeak Healthcare(65), Infratech→Aarohan Infra (India)(51), Electrica→Aarohan Electricals India(56), Girnarsoft→Girnar Software(1), Quillbot→Quillon Agro India(31), Yashoda→Yashodeep Agro India(32), Parvati→Parvatiya Agro India(35), Rangoli→Rangoliya Agro India(26), Jaldapara→Jaldhara Agro India(24), Nilgiris→Nilgirica Agro India(17), Manthansystems→Manthan Agro India(33)
+[This command modified 1 file you've previously read: src/search.js. Call Read before editing.]
+````
+
+</details>
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 3 of 5 is in progress.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Add tests for joined names, then run tests, rule check, typo check and wider review together
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+edit('tests/search.test.js', [("test('results appear while the name is still being typed', () => {", '''test('a name typed without spaces works, even with a typo', () => {
+  const cases = [
+    ['bluepakinfra', 'Bluepeak Infra Private Limited'],
+    ['KaveriyaTradign', 'Kaveriya Trading Private Limited'], // the slip is in the second word
+    ['chandikatexttiles', 'Chandika Textiles Private Limited'],
+    ['vasundhrTarading', 'Vasundhra Trading Private Limited'], // letters swapped across the join
+    ['BluepeakInfraIndiaLimited', 'Bluepeak Infra India Limited'], // the whole name, four words
+    ['ManthanLogisticcsPvtLtd', 'Manthan Logistics Private Limited'],
+    ['QuillnoAgro India Private Limited', 'Quillon Agro India Private Limited'],
+  ];
+  for (const [typed, expected] of cases) {
+    const result = search(index, typed);
+    assert.equal(result.mode, 'match', typed);
+    assert.ok(names(result, 5).includes(expected), `"${typed}" → ${names(result, 3).join(', ')}`);
+  }
+  assert.deepEqual(search(index, 'BluepakInfra').respellings, [{ typed: 'Bluepak', readAs: 'Bluepeak' }], 'and the page says how it was read');
+});
+
+test('every company is found by its name without spaces', () => {
+  for (const company of index.companies) {
+    const joined = company.name.replace(/[\\s()]/g, '');
+    const result = search(index, joined);
+    assert.ok(result.matches.slice(0, 12).some((match) => match.company.id === company.id), joined);
+  }
+});
+
+test('a joined word that is not a company name is not forced into one', () => {
+  for (const typed of ['indrajal', 'foodpanda', 'steelcase', 'westlifefoodz', 'x'.repeat(120)]) {
+    assert.notEqual(search(index, typed).mode, 'match', typed);
+  }
+});
+
+test('results appear while the name is still being typed', () => {'''),
+ ("  for (const typed of ['b', 'blu', 'bluep', 'bluepeak tr', 'blupe']) {", "  for (const typed of ['b', 'blu', 'bluep', 'bluepeak tr', 'blupe', 'bluepeaktr', 'bluepaktrad']) {")])
+edit('scripts/typo-check.js', [("run('Former name, typed correctly',", "run('No spaces, typed correctly', (c) => c.name.replace(/[\\s()]/g, ''), undefined, 1);\nrun('No spaces, one word misspelt', (c) => misspell(c.name, 1).replace(/[\\s()]/g, ''));\nrun('No spaces or legal words, one word misspelt', (c) => misspell(withoutLegalWords(c.name), 1).replace(/\\s/g, ''));\nrun('Former name, typed correctly',")])
+edit('/private/tmp/claude-501/s/845886748983/scratchpad/an/mutate2.mjs', [("const M = [\n", '''const M = [
+ ['search.js', 'const MAX_JOINED_TYPOS = 2;', 'const MAX_JOINED_TYPOS = 0;', 'joined: typos forgiven'],
+ ['search.js', 'const MAX_JOINED_TYPOS = 2;', 'const MAX_JOINED_TYPOS = 1;', 'joined: two typos forgiven'],
+ ['search.js', 'const MAX_JOINED_TYPOS = 2;', 'const MAX_JOINED_TYPOS = 6;', 'joined: no more than two'],
+ ['search.js', '(best[start].typos === 0 || piece.length >= 4)', 'true', 'joined: a short ending is too little next to a typo'],
+ ['search.js', 'const unfinished = end === word.length && startsAnyWord', 'const unfinished = false && startsAnyWord', 'joined: last word may be unfinished'],
+ ['search.js', 'if (cut.typos > 0 && understood) return token;', '', 'joined: a plain misspelling is not cut'],
+ ['search.js', 'other.typos < typos || ', '', 'joined: fewest typos wins'],
+''')])
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); export PATH="$R/$G/runtime/bin:$PATH"
+D="$S/tryg"; rm -rf "$D"; mkdir -p "$D"; cp -R src data package.json "$D/"; sed -i '' '/if (cut.typos > 0 \&\& understood) return token;/d' "$D/src/search.js"
+(node --test 2>&1 | grep -v '^✔' | head -30 > "$S/o1") & (node "$S/an/mutate2.mjs" "$P" "$S/mut2" > "$S/o2" 2>&1) & (node scripts/typo-check.js > "$S/o3" 2>&1) & (node "$S/an/review.mjs" "$P" | grep -v 'e\.g\.' > "$S/o4" 2>&1) & (node "$S/an/review.mjs" "$D" | grep -v 'e\.g\.' > "$S/o5" 2>&1) & wait
+cat "$S/o1" "$S/o2" "$S/o3"; echo "=== harder inputs"; head -16 "$S/o4"; echo "=== does the 'understood' guard change anything?"; diff "$S/o4" "$S/o5" && echo "no difference"
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+✖ a name typed without spaces works, even with a typo (4.035375ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 57
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1339.244083
+
+✖ failing tests:
+
+test at tests/search.test.js:91:1
+✖ a name typed without spaces works, even with a typo (4.035375ms)
+  AssertionError [ERR_ASSERTION]: "vasundhrTarading" → Chandika Infra Private Limited
+      at TestContext.<anonymous> (file:///Users/chetanreddy/Desktop/TradeGrid/filesure-company-search/tests/search.test.js:104:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+42 of 42 broken rules caught, 0 missed, 0 not placed
+600 companies
+
+Full name, typed correctly                       600 searches   first 100.0%   top 3 100.0%   found 100.0%
+Full name, one word misspelt                    3000 searches   first  98.4%   top 3 100.0%   found 100.0%
+Full name, two words misspelt                   3000 searches   first  98.1%   top 3 100.0%   found 100.0%
+Name without legal words, one word misspelt     3000 searches   first  62.4%   top 3  99.6%   found 100.0%
+Full name in capitals with Pvt. Ltd.             600 searches   first 100.0%   top 3 100.0%   found 100.0%
+No spaces, typed correctly                       600 searches   first  98.7%   top 3 100.0%   found 100.0%
+No spaces, one word misspelt                    3000 searches   first  98.6%   top 3 100.0%   found 100.0%
+No spaces or legal words, one word misspelt     3000 searches   first  62.2%   top 3  99.6%   found 100.0%
+Former name, typed correctly                      90 searches   first  38.9%   top 3 100.0%   found 100.0%
+Former name, one word misspelt                   450 searches   first  38.9%   top 3  99.8%   found 100.0%
+
+Company number, exact:               600 of 600 first
+Company number, lower case + spaces: 600 of 600 first
+Company number, one character wrong: 600 of 600 first
+
+Average time per search: 0.94 ms
+=== harder inputs
+first letter of the brand wrong               1800 first  62.3%  top5 100.0%  found 100.0%  as real match 100.0%
+two typos in the brand word                   1800 first  58.8%  top5  95.8%  found 100.0%  as real match  94.2%
+three typos in the brand word                 1800 first  33.5%  top5  58.6%  found  99.9%  as real match  51.2%
+typo in both words                            1800 first  61.9%  top5 100.0%  found 100.0%  as real match  98.3%
+two typos in the second word                  1800 first  54.1%  top5  88.4%  found 100.0%  as real match  80.9%
+words in reverse order                         600 first  62.3%  top5 100.0%  found 100.0%  as real match 100.0%
+no spaces, one typo                           1800 first  62.4%  top5 100.0%  found 100.0%  as real match 100.0%
+name + its state                               600 first  94.0%  top5 100.0%  found 100.0%  as real match 100.0%
+name + state misspelt                          600 first  93.8%  top5 100.0%  found 100.0%  as real match  99.0%
+name + year                                    600 first  99.2%  top5 100.0%  found 100.0%  as real match 100.0%
+old name, two typos                            270 first  14.4%  top5  96.3%  found 100.0%  as real match  98.5%
+CIN one character missing                    first 600 found 600 of 600 
+CIN two digits swapped                       first 600 found 600 of 600 
+CIN letter O for zero                        first 428 found 428 of 600 U63241UP2O23PTC1OOOOO→none 0 | U63583TN2OO3PTC1OO274→none 0 | U17981RJ2OO9PTC1OO822→none 0
+CIN with "CIN:" in front                     first 600 found 600 of 600 
+CIN pasted with name                         first 600 found 600 of 600 
+=== does the 'understood' guard change anything?
+no difference
+[This command modified 2 files you've previously read: scripts/typo-check.js, tests/search.test.js. Call Read before editing.]
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Correct the test example, add the missing rule test, and rerun tests and the rule check
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+edit('tests/search.test.js', [
+ ("    ['vasundhrTarading', 'Vasundhra Trading Private Limited'], // letters swapped across the join", "    ['parvatiyTarading', 'Parvatiya Trading Private Limited'], // letters swapped across the join"),
+ ("test('rule: the start of one word may be a misspelling of another', () => {", "test('rule: a misspelt word is not torn into two shorter ones', () => {\n  const list = make(['Flower Limited'], ['Sun Limited'], ['Sunflower Limited'], ['Sun Flower Limited', { old_name: 'Moon Limited' }]);\n  assert.deepEqual(order(list, 'sunflowr'), ['Sunflower Limited']);\n});\n\ntest('rule: the start of one word may be a misspelling of another', () => {"),
+])
+edit('/private/tmp/claude-501/s/845886748983/scratchpad/an/mutate2.mjs', [
+ ("let missed = 0, notFound = 0;", "const healthy = await new Promise((done) => spawn(process.execPath, ['--test'], { cwd: src, stdio: 'ignore' }).on('close', done));\nif (healthy !== 0) { console.log('The tests already fail, so this check would mean nothing.'); process.exit(1); }\nlet missed = 0, notFound = 0;")])
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); export PATH="$R/$G/runtime/bin:$PATH"
+(node --test 2>&1 | grep -v '^✔' | head -20 > "$S/o1") & (node "$S/an/mutate2.mjs" "$P" "$S/mut2" > "$S/o2" 2>&1) & wait; cat "$S/o1" "$S/o2"
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1084.360125
+MISSED joined: no more than two
+MISSED joined: a plain misspelling is not cut
+MISSED joined: fewest typos wins
+39 of 42 broken rules caught, 3 missed, 0 not placed
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Remove the redundant rule, strengthen two tests, and rerun every check in parallel
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+edit('src/search.js', [
+ ('''/**
+ * Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd".
+ * A word that is already understood on its own is only cut if every piece is
+ * spelt right, so a plain misspelling is never torn into two words.
+ */''', '''/** Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd". */'''),
+ ('''    // A guess at a much shorter word ("bluepakinfra" for "Bluepeak") leaves letters unexplained.
+    const understood = [...findCandidates(word, words).keys()].some((known) => known.length >= word.length - 2);
+    if (cut.typos > 0 && understood) return token;
+''', ''),
+ ("    return cut.pieces.map(([start, end])", "    return cut.map(([start, end])"),
+ (''' * letters, and each known word that fits next extends it.
+ * Returns { typos, pieces: [[start, end], ...] }, or null if it takes too many typos.''', ''' * letters, and each known word that fits next extends it. With equal typos the
+ * reading with fewer words wins, so a misspelt word is not torn in two.
+ * Returns [[start, end], ...], or null if it is one word or takes too many typos.'''),
+ ("  return whole && whole.pieces.length > 1 ? whole : null;", "  return whole && whole.pieces.length > 1 ? whole.pieces : null;"),
+])
+edit('tests/search.test.js', [
+ ("[{ typed: 'Bluepak', readAs: 'Bluepeak' }], 'and the page says how it was read');", "[{ typed: 'Bluepak', readAs: 'Bluepeak' }], 'and the page says how it was read');\n  assert.deepEqual(search(index, 'BluepeakInfra').respellings, [], 'with nothing to say when it was spelt right');"),
+ ("  for (const typed of ['indrajal', 'foodpanda', 'steelcase', 'westlifefoodz', 'x'.repeat(120)]) {", "  // The last two are three slips away from Manthan Agro and Quillon Agro: too many to guess.\n  for (const typed of ['indrajal', 'foodpanda', 'steelcase', 'westlifefoodz', 'x'.repeat(120), 'menthoneagro', 'suillineagro']) {"),
+])
+edit('/private/tmp/claude-501/s/845886748983/scratchpad/an/mutate2.mjs', [
+ (" ['search.js', 'if (cut.typos > 0 && understood) return token;', '', 'joined: a plain misspelling is not cut'],", " ['search.js', '(other.typos === typos && other.pieces.length <= pieces)', 'false', 'joined: a misspelt word is not torn in two'],")])
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); export PATH="$R/$G/runtime/bin:$PATH"
+(node --test 2>&1 | grep -v '^✔' | head -20 > "$S/o1") & (node "$S/an/mutate2.mjs" "$P" "$S/mut2" > "$S/o2" 2>&1) & (node scripts/typo-check.js | grep -E 'spaces|Full|Former|ms' > "$S/o3" 2>&1) & (node "$S/an/joined.mjs" "$P" | grep -v missed > "$S/o4" 2>&1) & (node "$S/an/outside.mjs" "$P" > "$S/o5" 2>&1) & wait; for f in 1 2 3 4 5; do cat "$S/o$f"; echo; done; sed -n '/^\/\*\* Cut words typed/,/^function parseQuery/p' src/search.js
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1211.48525
+
+42 of 42 broken rules caught, 0 missed, 0 not placed
+
+Full name, typed correctly                       600 searches   first 100.0%   top 3 100.0%   found 100.0%
+Full name, one word misspelt                    3000 searches   first  98.4%   top 3 100.0%   found 100.0%
+Full name, two words misspelt                   3000 searches   first  98.1%   top 3 100.0%   found 100.0%
+Full name in capitals with Pvt. Ltd.             600 searches   first 100.0%   top 3 100.0%   found 100.0%
+No spaces, typed correctly                       600 searches   first  98.7%   top 3 100.0%   found 100.0%
+No spaces, one word misspelt                    3000 searches   first  98.6%   top 3 100.0%   found 100.0%
+No spaces or legal words, one word misspelt     3000 searches   first  62.2%   top 3  99.6%   found 100.0%
+Former name, typed correctly                      90 searches   first  38.9%   top 3 100.0%   found 100.0%
+Former name, one word misspelt                   450 searches   first  38.9%   top 3  99.8%   found 100.0%
+Company number, lower case + spaces: 600 of 600 first
+Average time per search: 0.94 ms
+
+with a space, one typo (the target)         1800 first  62.3% top5 100.0% match  99.4%
+no space, spelt right                        600 first  62.3% top5 100.0% match 100.0%
+no space, one typo                          1800 first  62.3% top5 100.0% match 100.0%
+no space, two typos                         1800 first  57.2% top5  91.6% match  93.8%
+whole name joined, spelt right               600 first  98.7% top5 100.0% match 100.0%
+whole name joined, one typo                 1800 first  98.4% top5 100.0% match 100.0%
+whole name joined, PvtLtd, one typo         1800 first  64.8% top5  99.8% match 100.0%
+joined, rest typed normally                  600 first  98.5% top5 100.0% match 100.0%
+old name joined, one typo                    270 first  14.4% top5  97.0% match 100.0%
+
+99 outside names, 15 read as a match: IndiaMart→Aarohan Chemicals India(211), Agrotech→Aarohan Agro(59), Agrostar→Aarohan Agro(59), Softwareone→Aarohan Software(45), Healthkart→Bluepeak Healthcare(65), Infratech→Aarohan Infra (India)(51), Electrica→Aarohan Electricals India(56), Girnarsoft→Girnar Software(1), Quillbot→Quillon Agro India(31), Yashoda→Yashodeep Agro India(32), Parvati→Parvatiya Agro India(35), Rangoli→Rangoliya Agro India(26), Jaldapara→Jaldhara Agro India(24), Nilgiris→Nilgirica Agro India(17), Manthansystems→Manthan Agro India(33)
+average 0.60 ms per joined search
+slowest long input 6.0 ms (limitedprivate…)
+
+single words, 8+ letters   7 of 6000 xanthane stradine infracephalic infrasutral infraprotein infracaudal logistic
+two words joined           1 of 6000 foodstuffhomomorphic
+word joined with a trade   2 of 6000 pyruvatefoods foodstuffagro
+
+/** Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd". */
+function splitJoinedWords(tokens, words) {
+  return tokens.flatMap((token) => {
+    const word = token.norm;
+    if (hasDigit(word) || word.length < 6 || startsAnyWord(word, words)) return token;
+    const cut = cutIntoKnownWords(word, words);
+    if (!cut) return token;
+    const typed = token.typed.length === word.length ? token.typed : word;
+    return cut.map(([start, end]) => ({ norm: tokenize(word.slice(start, end))[0].norm, typed: typed.slice(start, end) }));
+  });
+}
+
+/**
+ * Read a run of letters as known words, back to back, with as few typos as
+ * possible. Works left to right: best[i] is the best reading of the first i
+ * letters, and each known word that fits next extends it. With equal typos the
+ * reading with fewer words wins, so a misspelt word is not torn in two.
+ * Returns [[start, end], ...], or null if it is one word or takes too many typos.
+ */
+function cutIntoKnownWords(word, words) {
+  const longest = Math.max(...[...words.keys()].map((known) => known.length));
+  const best = new Array(word.length + 1).fill(null);
+  best[0] = { typos: 0, pieces: [] };
+  for (let start = 0; start < word.length; start++) {
+    if (!best[start]) continue;
+    for (let end = start + 2; end <= Math.min(word.length, start + longest + 2); end++) {
+      const piece = word.slice(start, end);
+      // The last word may be unfinished: "bluepeaktr". Next to a typo, a letter or two is too little to go on.
+      const unfinished = end === word.length && startsAnyWord(piece, words) && (best[start].typos === 0 || piece.length >= 4);
+      const typos = best[start].typos + (unfinished ? 0 : typosInPiece(piece, words));
+      const pieces = best[start].pieces.length + 1;
+      const other = best[end];
+      if (typos > MAX_JOINED_TYPOS) continue;
+      if (other && (other.typos < typos || (other.typos === typos && other.pieces.length <= pieces))) continue;
+      best[end] = { typos, pieces: [...best[start].pieces, [start, end]] };
+    }
+  }
+  const whole = best[word.length];
+  return whole && whole.pieces.length > 1 ? whole.pieces : 
+[… 544 more characters of output not shown]
+````
+
+</details>
+
+All real this time: 59 tests pass, and all 42 broken rules are caught from a healthy start. Now the page itself, and the README figures.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 4 of 5 is in progress.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Serve the project locally on port 4173 to check it in the browser
+
+````bash
+/opt/anaconda3/bin/python3 -I -m http.server 4173 --bind 127.0.0.1 --directory /Users/chetanreddy/Desktop/TradeGrid/filesure-company-search
+````
+
+**Tool call: `Bash`**
+
+Update the README with the new behaviour, measured figures and what was found
+
+````bash
+/opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+p = pathlib.Path('README.md'); s = p.read_text()
+def sub(old, new):
+    global s
+    assert s.count(old) == 1, (old[:80], s.count(old)); s = s.replace(old, new)
+sub("| `vasundhara agro` | A common alternative", "| `BluepakInfraPvtLtd` | No spaces and a typo: it is cut into Bluepeak, Infra, Private, Limited |\n| `vasundhara agro` | A common alternative")
+sub("missing or extra spaces (`blue peak`, `bluepeaktrading`)", "missing or extra spaces, typos included (`blue peak`, `bluepaktrading`)")
+sub("glue or cut words that were split or run together, and drop filler", "glue words that were split (`blue peak`), and drop filler")
+sub("2. **Company number first.**", "   A name typed without spaces is cut into known words, whichever way needs the fewest typos, and never more than two: `BluepakInfraPvtLtd` can only be Bluepeak, Infra, Private, Limited.\n2. **Company number first.**")
+sub("| `tests/` | 55 tests,", "| `tests/` | 59 tests,")
+sub("runs 55 tests,", "runs 59 tests,")
+sub("35 rules in the search were broken on purpose, one at a time, and the tests run each time.", "42 rules in the search were broken on purpose, one at a time, and the tests run each time.")
+sub("All 35 are now caught.", "All 42 are now caught.")
+sub("| Former name, typed correctly | 90 | 38.9% | 100% |\n| Former name, one word misspelt | 450 | 38.9% | 99.3% |", "| No spaces, typed correctly | 600 | 98.7% | 100% |\n| No spaces, one word misspelt | 3,000 | 98.6% | 100% |\n| No spaces or legal words, one word misspelt | 3,000 | 62.2% | 99.6% |\n| Former name, typed correctly | 90 | 38.9% | 100% |\n| Former name, one word misspelt | 450 | 38.9% | 99.8% |")
+sub("Two of these numbers look low and are meant to be. Without the legal words,", "Some of these numbers look low and are meant to be. Without the legal words,")
+sub("**Typed states.** For each", "**False matches.** Guessing at joined words must not turn unknown names into matches. Of 18,000 English words, joined pairs of words, and words joined to a trade (`menthoneagro`), 10 were read as a match, against 9 before joined words with typos were understood. Allowing three typos instead of two would have found a few more names, but let in more of these.\n\n**Typed states.** For each")
+sub("| This README said every rule had a test. Most did not |", "| A name typed without spaces and with one typo had the right company in the top five only 18% of the time, and a full name without spaces only 31% even when spelt right | Misspelling every name after taking its spaces out | The step that cut a word in two now cuts it into any number of known words and allows for typos: 100% for both |\n| This README said every rule had a test. Most did not |")
+p.write_text(s)
+EOF
+cat src/search.js src/text.js | wc -l; grep -c "" README.md; grep -n "about 950 lines" README.md | cut -c1-60
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of ['src/app.js','src/search.js','src/text.js','index.html','styles.css']) await fetch(f, { cache: 'reload' }); 'refreshed'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=BluepakInfraPvtLtd",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "match",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const q = document.getElementById('query'); const type = (v) => { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); }; const see = () => [document.getElementById('summary').textContent, document.getElementById('notes').textContent, document.querySelector('.group-name')?.textContent ?? '-', [...(document.querySelector('.group-name')?.querySelectorAll('mark') ?? [])].map((m) => m.textContent).join('+')].join(' | '); const out = { typing: [], other: {} }; const word = 'kaveriyatradign'; for (let i = 7; i <= word.length; i++) { type(word.slice(0, i)); out.typing.push(word.slice(0, i) + ' → ' + document.getElementById('summary').textContent + ' ' + (document.querySelector('.group-name')?.textContent ?? '')); } for (const v of ['KaveriyaTradign', 'manthanlogisticss telangana', 'EverlineFooods', 'indrajal', 'Reliancefoods', 'bluepeaktrading']) { type(v); out.other[v] = see(); } return out; })()"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "onlyErrors": true
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Command running in background with ID: bpn11kduy. Output is being written to: /private/tmp/claude-501/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tasks/bpn11kduy.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+970
+170
+144:- **Own matching code instead of a fuzzy-search library.
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (1 screenshot not embedded)</summary>
+
+````
+[navigate] {
+  "serverId": "preview-local_33e04c01-dbb3-44c4-a16d-ed62d9af1dfb",
+  "tabId": "seed",
+  "paneGeneration": "3049f821",
+  "reused": false,
+  "type": "browser",
+  "navOk": true
+}
+Browser pane opened. This call started no server, so there is nothing for preview_stop to stop. Use tabId "seed" with read_page / computer / navigate.
+[javascript_tool:javascript_exec] "refreshed"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+[navigate] navigated to http://127.0.0.1:4173/?q=BluepakInfraPvtLtd
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/?q=BluepakInfraPvtLtd")
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BluepakInfraPvtLtd - Company search" ("http://127.0.0.1:4173/?q=BluepakInfraPvtLtd")
+[computer:screenshot] Screenshot size: 727x545 0.6-scale view; coordinate frame: 1211x908.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BluepakInfraPvtLtd - Company search" ("http://127.0.0.1:4173/?q=BluepakInfraPvtLtd")
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798478710303-4is5g6.jpg]
+[javascript_tool:javascript_exec] {
+  "other": {
+    "EverlineFooods": "1 company matches “EverlineFooods” | Read “Fooods” as Foods. | Quillon Agro India Private Limited | ",
+    "KaveriyaTradign": "6 companies match “KaveriyaTradign” | Read “Tradign” as Trading. | Kaveriya Trading Private Limited | Kaveriya+Trading",
+    "Reliancefoods": "No company matches “Reliancefoods” |  | - | ",
+    "bluepeaktrading": "3 companies match “bluepeaktrading” |  | Bluepeak Trading Private Limited | Bluepeak+Trading",
+    "indrajal": "No company matches “indrajal” |  | - | ",
+    "manthanlogisticss telangana": "7 companies match “manthanlogisticss” | Read “logisticss” as Logistics.The 2 in Telangana are listed first. Show only those | Manthan Logistics Private Limited | Manthan+Logistics"
+  },
+  "typing": [
+    "kaveriy → 28 companies match “kaveriy” Kaveriya Chemicals India Private Limited",
+    "kaveriya → 28 companies match “kaveriya” Kaveriya Chemicals India Private Limited",
+    "kaveriyat → 28 companies match “kaveriyat” Kaveriya Chemicals India Private Limited",
+    "kaveriyatr → 6 companies match “kaveriyatr” Kaveriya Trading Private Limited",
+    "kaveriyatra → 6 companies match “kaveriyatra” Kaveriya Trading Private Limited",
+    "kaveriyatrad → 6 companies match “kaveriyatrad” Kaveriya Trading Private Limited",
+    "kaveriyatradi → 6 companies match “kaveriyatradi” Kaveriya Trading Private Limited",
+    "kaveriyatradig → 6 companies match “kaveriyatradig” Kaveriya Trading Private Limited",
+    "kaveriyatradign → 6 companies match “kaveriyatradign” Kaveriya Trading Private Limited"
+  ]
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeaktrading - Company search" ("http://127.0.0.1:4173/?q=bluepeaktrading")
+[read_console_messages] No console logs.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeaktrading - Company search" ("http://127.0.0.1:4173/?q=bluepeaktrading")
+````
+
+</details>
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 5 of 5 is in progress.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Stop my preview server, commit and push the fix, and wait until the live files match
+
+````bash
+lsof -ti tcp:4173 | xargs kill; sed -i '' -e 's/are about 950 lines, with comments/are about 970 lines, with comments/' -e 's/`BluepakInfraPvtLtd` can only be Bluepeak, Infra, Private, Limited\./`BluepakInfraPvtLtd` is read as Bluepeak, Infra, Private, Limited./' README.md && grep -cE 'about 970 lines|is read as Bluepeak' README.md
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); "$R/$G/runtime/bin/node" --test 2>&1 | grep -E '^ℹ (pass|fail)' && git add -A && git commit -q -F - <<'EOF'
+Understand names typed without spaces, typos included
+
+"BluepakInfraPvtLtd" and "KaveriyaTradign" now find their companies.
+The old step cut a word in two and only at exact spellings. The new one
+reads it left to right as any number of known words, with the fewest
+typos and never more than two.
+
+With one typo the right company is in the top five 100% of the time, up
+from 18%. A full name without spaces: 100%, up from 31%. Outside words
+read as a match: 10 of 18,000, against 9 before.
+
+59 tests; 42 of 42 deliberately broken rules are caught.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+EOF
+git push 2>&1 | tail -1; U=https://codergoner.github.io/filesure-company-search; for i in $(seq 1 20); do curl -s --max-time 6 "$U/src/search.js" | cmp -s - src/search.js && { echo "live after about $((i*4))s"; break; }; sleep 4; done; for f in index.html styles.css src/app.js src/search.js src/text.js; do curl -s --max-time 6 "$U/$f" | cmp -s - "$f" && echo "same: $f" || echo "DIFFERENT: $f"; done
+````
+
+**Tool call: `Edit`**
+
+File: `/Users/chetanreddy/Desktop/TradeGrid/internship-tracker.md`
+
+[Left out: private notes from outside this project.]
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+2
+ℹ pass 59
+ℹ fail 0
+   dc8dbe7..340f99e  main -> main
+live after about 32s
+same: index.html
+same: styles.css
+same: src/app.js
+same: src/search.js
+same: src/text.js
+[This command modified 1 file you've previously read: README.md. Call Read before editing.]
+````
+
+</details>
+
+<details><summary>Output of <code>Edit</code></summary>
+
+````
+[Left out: private notes from outside this project.]
+````
+
+</details>
+
+(That's my preview server, stopped on purpose.) Live check at phone size, then the refreshed chat export.
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 375,
+        "height": 812,
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of ['index.html','styles.css','src/app.js','src/search.js','src/text.js','src/format.js']) await fetch(f, { cache: 'reload' }); 'refreshed'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/?q=BluepakInfraPvtLtd",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "match",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); const out = { screen: d.clientWidth, tooWide: [], results: {} }; for (const v of ['BluepakInfraPvtLtd', 'KaveriyaTradign', 'EverlineFooods', 'bluepeak trading west bengal', 'Reliance Foods', 'Reliancefoods', 'tata sons', 'U26441RJ1988PLC100137', 'blupeak tradng', 'x'.repeat(120), '']) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); if (d.scrollWidth > d.clientWidth) out.tooWide.push(v); out.results[v.slice(0, 30)] = document.getElementById('summary').textContent.slice(0, 60) + ' | ' + (document.querySelector('.group-name')?.textContent ?? '-'); } return out; })()"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "onlyErrors": true
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop",
         "tabId": "seed"
       }
     }
