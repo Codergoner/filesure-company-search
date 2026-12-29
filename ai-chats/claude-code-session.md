@@ -2,9 +2,10 @@
 
 This is the whole conversation in which this project was built, exported from Claude Code's own session file by [`scripts/chat-to-markdown.py`](../scripts/chat-to-markdown.py). Nothing is summarised or reworded.
 
-- Messages typed by me: **7**, each under a `You` heading, in full.
-- Replies from Claude: **39**, in full.
-- Tool calls Claude made (files written, commands run, pages checked): **222**, each in full, with up to 5,000 characters of its output folded underneath.
+- Messages typed by me: **11**, each under a `You` heading, in full.
+- Replies from Claude: **50**, in full.
+- Progress notes from Claude while it worked: **28**. The session file keeps only a short form of these.
+- Tool calls Claude made (files written, commands run, pages checked): **259**, each in full, with up to 5,000 characters of its output folded underneath.
 
 Left out, each with a note in its place: what was read from or written to my private notes outside this project, and the few commands that spell out my personal details. Also not included: context the app adds around messages by itself (account details, reminders), and screenshots.
 
@@ -17,6 +18,10 @@ My messages, in order (search the page for `## You` to jump between them):
 5. now its time to look into it and tell me if the output is good enough or can we push it further
 6. Fix all five
 7. Fix no-space typos
+8. first tell me wat the task is
+9. tell me the first things to do in this
+10. first lets go with some nice details
+11. Keep them all
 
 ---
 
@@ -330,6 +335,8 @@ Launching skill: frontend-design:frontend-design
 </details>
 
 *[Instructions loaded by the app, not typed by the person: Base directory for this skill: /Users/chetanreddy/Library/Application Support/Claude/local-agent-mode-sessions/29be797c-…]*
+
+*Progress note:* Over half of the 600 companies share an exact name with another, and 30 old names belong to different companies now, so telling them apart is the main problem. Next I'm checking the company-number structure and FileSure's own layout before building.
 
 **Tool call: `Bash`**
 
@@ -6632,6 +6639,8 @@ LINE 46 ('user', 'tool_result', False, False, 'external', True)
 
 </details>
 
+*Progress note:* Code, tests and README are finished; I'm now writing a small script to convert the AI-chat session file to Markdown, since the raw file holds private notes and email and can't go into the public repo as-is.
+
 **Tool call: `Write`**
 
 File: `/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search/scripts/chat-to-markdown.py`
@@ -8234,6 +8243,8 @@ Tab Context:
 
 </details>
 
+*Progress note:* The live page now works end to end, and the Copy button shows "Copied" there too. Next I'm exporting this chat into `ai-chats/`, leaving out the private notes.
+
 **Tool call: `mcp__ccd_turn__update_plan`**
 
 ````json
@@ -8368,6 +8379,8 @@ Convert the fresh chat export to Markdown and scan it for personal details (coun
 ````
 
 </details>
+
+*Progress note:* The scan turned up real problems before commit: my own earlier scan command had fragments of your phone number and date of birth in it, the export has duplicate records, and app notices were being read as your messages. I'm fixing the converter now.
 
 **Tool call: `Bash`**
 
@@ -11501,6 +11514,8 @@ These came out of the checks above, not out of reading the code.
 
 </details>
 
+*Progress note:* The common misspellings work, but weak spots showed up: "Bluepeak trading west bengal" ranks the Kerala company first, and "lupeak trading" falls back to 55 unrelated trading companies. I'm testing harder inputs at scale and checking the README's claims next.
+
 **Tool call: `Bash`**
 
 Measure harder searches at scale and check README claims against the data
@@ -11696,6 +11711,8 @@ truncated outputs: 16
 ````
 
 </details>
+
+*Progress note:* Two of the results are real problems: a typed twin lists the right state first only 88 of 281 times, and an unknown company like "Reliance Foods" returns 49 unrelated matches instead of "no match". I'm checking the page itself next.
 
 **Tool call: `mcp__ccd_turn__update_plan`**
 
@@ -12195,6 +12212,8 @@ Shell cwd was reset to /Users/chetanreddy/Desktop/TradeGrid
 ````
 
 </details>
+
+*Progress note:* A real overflow bug turned up: the live page is 36px wider than a 375px phone screen, and my earlier no-overflow checks missed it because they measured against an already-stretched 411px width. I'm confirming the cause, then reviewing the chat export.
 
 **Tool call: `mcp__Claude_Browser__browser_batch`**
 
@@ -12972,6 +12991,8 @@ function filterHintNote(hint) {
 
 </details>
 
+*Progress note:* The state fix goes in the search engine so it can be tested there: when the typed words don't all fit a name, it will detect the state or status (even misspelt, like "telengana"), search the rest, and rank those matches first.
+
 **Tool call: `Bash`**
 
 Fix the phone width bug; teach the search to pick out a typed state or status and rank it first
@@ -13508,6 +13529,8 @@ Mahindra Logistics                     partial      42 |  | read  | mean Vasundh
 
 </details>
 
+*Progress note:* The ranking now puts West Bengal ahead of Kerala, and "lupeak trading" correctly suggests "Bluepeak trading". The probe still shows a few rough edges to fix: the partial "west ben" match, the odd "Mahindra → Vasundhra" suggestion, and the missing suggestion for "orchdl pharma".
+
 **Tool call: `Bash`**
 
 Tidy state detection and suggestions, then rerun the probes and the large-scale review
@@ -13623,6 +13646,8 @@ two typos in the brand word
 ````
 
 </details>
+
+*Progress note:* All 281 tests now pass, up from 88; I'm fixing the misspelt "west bengl" gap next, then adding tests for the missed rules and re-running the break-one-rule check in parallel.
 
 **Tool call: `mcp__ccd_turn__update_plan`**
 
@@ -14859,6 +14884,8 @@ Tab Context:
 
 </details>
 
+*Progress note:* The width check is clean at all 11 widths, and with the old bug restored it flags all 10 searches, so it's trustworthy. I'm merging the wording on the page that says each group is "listed first" when both a state and a status are typed, then moving on to the chat export.
+
 **Tool call: `Bash`**
 
 Merge the typed state and status notes, retest, and read the chat converter before reworking it
@@ -15061,6 +15088,8 @@ def convert(source):
 ````
 
 </details>
+
+*Progress note:* The chat export rule is changing: only reads and writes of my private notes and listed personal-detail commands get hidden, and the write is blocked if any phone, email, or birth date leaks through. I'll check the export against that next.
 
 **Tool call: `mcp__ccd_turn__update_plan`**
 
@@ -15316,6 +15345,8 @@ echo "--- the check that refuses to write"; printf '%s\n' '{"type":"user","origi
 ````
 
 </details>
+
+*Progress note:* Both leak checks came back clean, and the guard refused to write when given a fake number. Next I'm retaking the screenshots, since the old phone one had the width bug, and then checking the last README claims.
 
 **Tool call: `mcp__Claude_Browser__browser_batch`**
 
@@ -16149,6 +16180,8 @@ Exported this session's transcript "Companies data and search" to /Users/chetanr
 
 </details>
 
+*Progress note:* The live site passes at 375px, with one small layout shift of 0.005 during load, which is still well under the 0.1 threshold. I'm correcting my earlier "nothing" wording, then converting and pushing the chat.
+
 **Tool call: `Bash`**
 
 Correct the README wording, convert the final export, run all three leak checks, and find my preview server
@@ -16488,6 +16521,8 @@ function splitJoinedWords(tokens, words) {
 
 </details>
 
+*Progress note:* The baseline showed my earlier "about half the time" was too generous: the right company made the top five only 18% of the time, and joined names with no typo mostly failed. I'm replacing that step with one that splits a joined name into any number of known words and tolerates typos.
+
 **Tool call: `mcp__ccd_turn__update_plan`**
 
 ````json
@@ -16627,6 +16662,8 @@ slowest long input 4.0 ms (limitedprivate…)
 
 </details>
 
+*Progress note:* Joined names with one typo now match as well as spaced ones, but "Indrajal" falsely matches "Infra" plus "Jal", so I'm requiring four trailing letters before a typo is forgiven. Then I'll test false matches against thousands of English dictionary words.
+
 **Tool call: `Bash`**
 
 Tighten unfinished endings, then compare false matches on 18,000 outside words before and after
@@ -16698,6 +16735,8 @@ no space, two typos                         1800 first  59.2% top5  95.0% match 
 ````
 
 </details>
+
+*Progress note:* Two typos is the cutoff: three helps slightly on badly misspelled names but raises false matches on joined words from 2 to 5 per 6,000, while two keeps false matches near baseline at about half a millisecond per search. Tests and rule-breaking checks come next.
 
 **Tool call: `mcp__ccd_turn__update_plan`**
 
@@ -16853,6 +16892,8 @@ no difference
 
 </details>
 
+*Progress note:* The failing test was my mistake, since "Vasundhra Trading" is only a former name of Chandika Infra. I'll fix the example, add a test for the untested rule, and make the check require passing tests first.
+
 **Tool call: `Bash`**
 
 Correct the test example, add the missing rule test, and rerun tests and the rule check
@@ -16894,6 +16935,8 @@ MISSED joined: fewest typos wins
 ````
 
 </details>
+
+*Progress note:* Three rules weren't really tested by the stricter check; one is redundant given the new cutting behavior, so I'm deleting it and writing real tests for the other two.
 
 **Tool call: `Bash`**
 
@@ -17237,6 +17280,8 @@ Tab Context:
 
 </details>
 
+*Progress note:* The search works as a user would expect: it handles "BluepakInfraPvtLtd", keeps results steady while typing, and also accepts old names and a typed state. I'm publishing the code now, then checking it live.
+
 **Tool call: `mcp__ccd_turn__update_plan`**
 
 ````json
@@ -17390,4 +17435,3800 @@ same: src/text.js
   "session_id": "self"
 }
 ````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[resize_window] Viewport set to 375x812 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeaktrading - Company search" ("http://127.0.0.1:4173/?q=bluepeaktrading")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "refreshed"
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/?q=BluepakInfraPvtLtd
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=BluepakInfraPvtLtd")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.1s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BluepakInfraPvtLtd - Company search" ("https://codergoner.github.io/filesure-company-search/?q=BluepakInfraPvtLtd")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "results": {
+    "": "All 600 companies, A to Z | Aarohan Agro Limited",
+    "BluepakInfraPvtLtd": "3 companies match “BluepakInfraPvtLtd” | Bluepeak Infra Private Limited",
+    "EverlineFooods": "1 company matches “EverlineFooods” | Quillon Agro India Private Limited",
+    "KaveriyaTradign": "6 companies match “KaveriyaTradign” | Kaveriya Trading Private Limited",
+    "Reliance Foods": "No company matches “Reliance Foods” | Aarohan Foods Private Limited",
+    "Reliancefoods": "No company matches “Reliancefoods” | -",
+    "U26441RJ1988PLC100137": "1 company matches “U26441RJ1988PLC100137” | Bluepeak Infra India Limited",
+    "bluepeak trading west bengal": "3 companies match “bluepeak trading” | Bluepeak Trading Private Limited",
+    "blupeak tradng": "3 companies match “blupeak tradng” | Bluepeak Trading Private Limited",
+    "tata sons": "No company matches “tata sons” | -",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": "No company matches “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx | -"
+  },
+  "screen": 375,
+  "tooWide": []
+}
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[read_console_messages] No console logs.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[resize_window] Viewport emulation cleared; the tab is back to the pane's responsive size (desktop).
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__ccd_session_mgmt__export_transcript</code></summary>
+
+````
+Exported this session's transcript "Companies data and search" to /Users/chetanreddy/Downloads/session-export-1798478774726.zip (16 MB, 16605307 bytes). The zip holds the conversation transcript, its subagent transcripts and session metadata, not the app's logs; nothing was uploaded.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Convert the fresh export and run the three privacy checks before publishing it
+
+[Left out: It is about my other job applications.]
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+[Left out: private notes from outside this project.]
+````
+
+</details>
+
+*Progress note:* [Left out: It is about my other job applications.]
+
+**Tool call: `Bash`**
+
+Confirm the test word's context, push the chat export, and wait for GitHub's tests and deployment
+
+[Left out: It is about my other job applications.]
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 8,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 6,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const m = document.querySelector('article.markdown-body'); return { rendered: !!m, yourMessages: m ? [...m.querySelectorAll('h2')].filter((h) => /^You/.test(h.textContent)).length : 0, length: m?.textContent.length ?? 0 }; })()"
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+[Left out: It is about my other job applications.]
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[computer:wait] waited 8s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+[navigate] navigated to https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+[computer:wait] waited 6s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+[javascript_tool:javascript_exec] {
+  "length": 721304,
+  "rendered": true,
+  "yourMessages": 7
+}
+
+(captured at origin https://github.com)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+````
+
+</details>
+
+Names typed without spaces now work, typos included, and it's live. "BluepakInfraPvtLtd" finds Bluepeak Infra, and "KaveriyaTradign" finds Kaveriya Trading.
+
+The problem was bigger than I told you. I'd said these were found about half the time, but that counted being anywhere in the list:
+
+| Right company in the top five | Before | Now |
+|---|---|---|
+| No spaces, one typo | 18% | 100% |
+| Full name without spaces, spelt right | 31% | 100% |
+| No spaces, two typos | 8% | 92% |
+
+- **How it works, for your video:** the old code could only cut a word in two, and only if both halves were spelt right. The new code reads the letters left to right as any number of known words, forgiving up to two typos in total.
+- **False matches:** I tried 18,000 made-up or English words, and 10 were wrongly read as a company, against 9 before. Forgiving three typos let in more, so I stopped at two.
+- **Checks:** all 59 tests pass on GitHub, and they caught all 42 rules I broke on purpose. The live page also works at phone width.
+
+The README and published chat are updated. The chat now has your seven messages and stops just before the last checks. There's one more `session-export` zip in Downloads with your private notes, so don't upload it.
+
+**The deadline is tomorrow, Wednesday 30 December, at 11:59 pm India time.** The video and the submission are the parts only you can do, so I'd record the video next.
+
+While testing I also found that an unknown name starting with a common word still counts as a match: "IndiaMart" lists 211 companies with India in their name, and "Agrotech" lists 59 Agro companies. I'd treat these like "Reliance Foods". The catch is that "Infrastructure" would no longer count as a match for "Infra" either, only as similar.
+
+Should names like IndiaMart and Agrotech say "no match" first, with similar companies below?
+
+
+---
+
+## You (2026-12-28 23:06 UTC)
+
+> first tell me wat the task is
+
+
+---
+
+## Claude
+
+It's the take-home project for the **FileSure AI Builder internship** you applied to. FileSure runs a website with the official records of Indian companies.
+
+**What they asked you to build:** a web page that searches a list of 600 made-up companies. People rarely type a company's name exactly right, so the page has to find the right one anyway. It must:
+- find a company by its name, old name or company number, even with a spelling mistake
+- show enough detail to tell two similar companies apart
+- filter by state and status (Active, Strike Off and so on)
+- say clearly when nothing matches, and what to try next
+
+**What you have to send by tomorrow, Wednesday 30 December, 11:59 pm India time:**
+
+| Item | Status |
+|---|---|
+| [Live page](https://codergoner.github.io/filesure-company-search/) | Done |
+| [Code on GitHub](https://github.com/Codergoner/filesure-company-search) | Done |
+| [Your AI chat](https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md) | Done; I'll refresh it once we stop making changes |
+| Video of you showing the project | **You need to record this** |
+
+You send everything from the "Send your work" tab at careers.filesure.in/project. Without the video, they won't review the project.
+
+**The video:** about 5 minutes (10 at most), with your screen shared and camera on. They want to see what you built, how it works, what you decided, how you guided the AI, and one real mistake it made and how it was fixed. Talk naturally, because they reject videos read from a script.
+
+**How they score it:** how you guided the AI 35, how it's built 20, whether it works 20, presentation 15, design 10. If they shortlist you, there's a 30-minute call where you change the page live using AI, so you need to understand it yourself.
+
+**My last question** was about one small improvement. If someone searches for "IndiaMart", which isn't in the list, the page shows 211 companies just because their names contain "India". I'd make it say "No company matches" first instead. It's optional, and the project is ready to send without it.
+
+Next, open the live page and try it for ten minutes: misspell a name, search an old name, and type something that doesn't exist. That will give you what you need for the video.
+
+
+---
+
+## You (2026-12-28 23:06 UTC)
+
+> tell me the first things to do in this
+
+
+---
+
+## Claude
+
+Do these in order:
+
+**1. See how they want the video (2 minutes).** Open careers.filesure.in/project and click "Send your work". Check whether it wants a video link or a file. I haven't seen that tab.
+
+**2. Try the page like a customer (10 minutes).** Open the [live page](https://codergoner.github.io/filesure-company-search/) on your laptop, then on your phone, and type these:
+
+| Type this | What you should see |
+|---|---|
+| `blupeak tradng` | Finds Bluepeak Trading despite two typos |
+| `Everline Foods` | An old name; finds the company under its new name, Quillon Agro |
+| `Manthan Logistics Private Limited` | Five companies with the same name, shown together so you can compare them |
+| `bluepeak trading west bengal` | West Bengal companies come first |
+| `Reliance Foods` | "No company matches" first, similar ones below |
+
+**3. Tell me what you'd change.** Write down anything confusing, ugly or missing, and send it to me in your own words with the reason. I'll fix it. This matters most for your score, because they read your messages to see how you guide the AI.
+
+**4. Read two parts of the [README](https://github.com/Codergoner/filesure-company-search#readme) (10 minutes).** "How a search is read" explains how it works. "Problems found while building" lists real mistakes; pick one you understand well enough to explain.
+
+**5. Record the video.** Do it after the changes, so it shows the final page. Share your screen, keep your camera on, and talk normally. A few words on paper are fine, but not a script.
+
+**6. Tell me when you're finished.** I'll refresh the AI chat on GitHub, then you submit everything before tomorrow, 11:59 pm India time.
+
+Start with steps 1 and 2 now, then send me what you noticed, even if it's small.
+
+
+---
+
+## You (2026-12-28 23:56 UTC)
+
+> first lets go with some nice details
+
+
+---
+
+## Claude
+
+I'm taking that as: add some small, thoughtful touches to the page before anything else. I'll keep it to a few that help a first-time visitor rather than decorate. First, a fresh look at the page.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "intro": "I'll add a few small, useful details to the page, check them on laptop and phone, and put them live.",
+  "items": [
+    {
+      "content": "Look at the page with fresh eyes",
+      "status": "in_progress"
+    },
+    {
+      "content": "Add the details",
+      "status": "pending"
+    },
+    {
+      "content": "Check laptop, phone, light, dark, keyboard",
+      "status": "pending"
+    },
+    {
+      "content": "Publish and recheck the live page",
+      "status": "pending"
+    }
+  ],
+  "scope": "continuation"
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan shown (4 steps). If a plan the user agreed has steps left, end your answer on whether to go on with it.
+````
+
+</details>
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "A to Z",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.7
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 375,
+        "height": 812,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "A to Z",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `Bash`**
+
+Check the repo is clean and read the markup and styles the new details will touch
+
+````bash
+git status -sb | head -3 && sed -n '58,125p' index.html && echo ======= && grep -n "addEventListener('click', async" -A 38 src/app.js && echo ======= && grep -n "^\.lede" -A 6 styles.css && grep -n "^\.field-clear {" -A 14 styles.css && grep -n "max-width: 29.99rem" -A 30 styles.css && grep -n "^\.summary {" -A 8 styles.css
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (3 screenshots not embedded)</summary>
+
+````
+[resize_window] Viewport set to 1280x800 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+The Browser pane had closed, so the address of its last page was loaded again. What was typed or changed there before is gone.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "filesure-company-search/ai-chats/claude-code-session.md at main · Codergoner/filesure-company-search" ("https://github.com/Codergoner/filesure-company-search/blob/main/ai-chats/claude-code-session.md")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 848x636 0.7-scale view; coordinate frame: 1211x908.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes). Clicks and zoom regions take positions in 1211x908, not in the viewport's size.
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502254816-u8o47i.jpg]
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 768x480 0.6-scale view; coordinate frame: 1280x800.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502254817-9pbx7r.jpg]
+[resize_window] Viewport set to 375x812 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app 
+[… 1,534 more characters of output not shown]
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+## main...origin/main
+      <div class="wrap">
+        <label class="visually-hidden" for="query">Search companies</label>
+        <div class="field">
+          <svg class="field-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input
+            id="query"
+            name="q"
+            type="search"
+            inputmode="search"
+            enterkeyhint="search"
+            placeholder="Company name, former name or CIN"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="120"
+            aria-describedby="query-hint"
+          />
+          <button id="clear" class="field-clear" type="button" hidden>Clear</button>
+        </div>
+        <p id="query-hint" class="field-hint" hidden></p>
+      </div>
+    </div>
+
+    <section class="filters" aria-label="Filters">
+      <div class="wrap">
+        <p id="examples" class="examples">
+          Try a misspelt name like
+          <button type="button" class="text-button" data-query="blupeak tradng">blupeak tradng</button>, a former name like
+          <button type="button" class="text-button" data-query="Everline Foods">Everline Foods</button>, or a company number like
+          <button type="button" class="text-button is-code" data-query="U26441RJ1988PLC100137">U26441RJ1988PLC100137</button>.
+        </p>
+      </div>
+      <div class="wrap filters-row">
+        <label class="select">
+          <span class="filter-label">State</span>
+          <select id="state" disabled>
+            <option value="">All states</option>
+          </select>
+        </label>
+        <fieldset class="chips">
+          <legend class="filter-label">Status</legend>
+          <div id="statuses" class="chips-list"></div>
+        </fieldset>
+        <button id="clear-filters" class="text-button" type="button" hidden>Clear filters</button>
+      </div>
+    </section>
+
+    <main id="results" class="wrap results" tabindex="-1">
+      <p id="summary" class="summary" role="status" aria-live="polite">Loading the company list…</p>
+      <div id="notes" class="notes"></div>
+      <div id="empty" class="panel" hidden></div>
+      <h2 id="similar" class="similar" hidden></h2>
+      <div id="columns" class="columns" aria-hidden="true" hidden>
+        <span>State</span>
+        <span>Incorporated</span>
+        <span>Status</span>
+        <span>Paid-up capital</span>
+        <span>Company number (CIN)</span>
+      </div>
+      <ol id="list" class="groups" aria-label="Companies">
+        <li class="placeholder" aria-hidden="true"></li>
+        <li class="placeholder" aria-hidden="true"></li>
+        <li class="placeholder" aria-hidden="true"></li>
+        <li class="placeholder" aria-hidden="true"></li>
+=======
+486:  dom.list.addEventListener('click', async (event) => {
+487-    const button = event.target.closest('.copy');
+488-    if (!button) return;
+489-    try {
+490-      await navigator.clipboard.writeText(button.dataset.cin);
+491-      button.textContent = 'Copied';
+492-    } catch {
+493-      // No clipboard access (old browser, or blocked): select the number and try the
+494-      // older way of copying. If that fails too, it is at least selected for Ctrl+C.
+495-      const range = document.createRange();
+496-      range.selectNodeContents(button.previousElementSibling);
+497-      const selection = window.getSelection();
+498-      selection.removeAllRanges();
+499-      selection.addRange(range);
+500-      let copied = false;
+501-      try {
+502-        copied = document.execCommand('copy');
+503-      } catch {
+504-        copied = false;
+505-      }
+506-      button.textContent = copied ? 'Copied' : 'Selected';
+507-    }
+508-    button.classList.add('is-done');
+509-    setTimeout(() => {
+510-      button.textContent = 'Copy';
+511-      button.classList.remove('is-done');
+512-    }, 1600);
+513-  });
+514-
+515-  window.addEventListener('popstate', () => {
+516-    readAddress();
+517-    dom.query.value = view.query;
+518-    render();
+519-  });
+520-
+521-  // A shorter prompt on a phone, where the long one would be cut off.
+522-  const narrow = window.matchMedia('(max-width: 30rem)');
+523-  const setPrompt = () => {
+524-    dom.query.placeholder = narrow.matches ? 'Name, former name or CIN' : 'Company name, former name or CIN';
+=======
+167:.lede {
+168-  margin-top: 0.625rem;
+169-  max-width: 38rem;
+170-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+171-  color: var(--ink-soft);
+172-}
+173-
+237:.field-clear {
+238-  position: absolute;
+239-  right: 0.5rem;
+240-  height: 2.5rem;
+241-  padding-inline: 0.75rem;
+242-  background: none;
+243-  border: 0;
+244-  border-radius: 8px;
+245-  color: var(--violet);
+246-  font-weight: 600;
+247-  cursor: pointer;
+248-}
+[… 953 more characters of output not shown]
+````
+
+</details>
+
+*Progress note:* The page looks clean, but a newcomer could get stuck on unexplained terms, a dense company number, and a mostly empty screen for single results. I'm adding decoded company numbers, plain-English status meanings, a "Press /" search hint, and small accessibility fixes.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 2 of 4 is in progress.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Add the decoded number, status meanings, shortcut hint and spoken copy confirmation, with tests
+
+````bash
+/opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (path, old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+
+f = pathlib.Path('src/format.js'); f.write_text(f.read_text().rstrip('\n') + '''
+
+/* ------------------------------------------- terms of the register, in plain words */
+
+export const STATUS_MEANINGS = {
+  Active: 'On the register and able to do business.',
+  Amalgamated: 'Merged into another company, which took over its business.',
+  'Strike Off': 'Removed from the register. It can no longer do business.',
+  'Under Liquidation': 'Being closed down. What it owns is sold to pay what it owes.',
+};
+
+const LISTINGS = { L: 'Listed on a stock exchange', U: 'Not listed on a stock exchange' };
+const COMPANY_TYPES = { PTC: 'Private company', PLC: 'Public company' };
+
+/**
+ * What each part of a company number says. "U26441RJ1988PLC100137" →
+ * [{ part: 'U', meaning: 'Not listed on a stock exchange' }, ...]
+ * `stateCodes` maps "rj" to "Rajasthan". Returns [] for anything not shaped like a CIN.
+ */
+export function explainCin(cin, stateCodes = new Map()) {
+  const parts = /^([LU])(\\d{5})([A-Z]{2})(\\d{4})([A-Z]{3})(\\d{6})$/.exec(cin ?? '');
+  if (!parts) return [];
+  const [, listing, industry, state, year, type, registration] = parts;
+  return [
+    { part: listing, meaning: LISTINGS[listing] },
+    { part: industry, meaning: 'Industry code' },
+    { part: state, meaning: stateCodes.get(state.toLowerCase()) ?? 'State code' },
+    { part: year, meaning: 'Year it was incorporated' },
+    { part: type, meaning: COMPANY_TYPES[type] ?? 'Type of company' },
+    { part: registration, meaning: 'Registration number' },
+  ];
+}
+''')
+
+edit('index.html', [
+ ('          <button id="clear" class="field-clear" type="button" hidden>Clear</button>\n', '          <button id="clear" class="field-clear" type="button" hidden>Clear</button>\n          <span class="field-key" aria-hidden="true">Press <kbd>/</kbd></span>\n'),
+ ('''        <fieldset class="chips">
+          <legend class="filter-label">Status</legend>''', '''        <fieldset class="chips" aria-label="Status">
+          <legend class="filter-label">
+            Status
+            <button
+              id="status-help-button"
+              class="help"
+              type="button"
+              aria-label="What do the statuses mean?"
+              aria-expanded="false"
+              aria-controls="status-help"
+            >
+              ?
+            </button>
+          </legend>'''),
+ ('''        <button id="clear-filters" class="text-button" type="button" hidden>Clear filters</button>
+      </div>
+''', '''        <button id="clear-filters" class="text-button" type="button" hidden>Clear filters</button>
+      </div>
+      <div class="wrap">
+        <dl id="status-help" class="status-help" hidden></dl>
+      </div>
+'''),
+ ('''      <div id="more" class="more" hidden>''', '''      <section id="about" class="about" aria-labelledby="about-title" hidden>
+        <h2 id="about-title">What the company number says</h2>
+        <dl id="about-number" class="number-parts"></dl>
+        <p id="about-status"></p>
+      </section>
+      <p id="announce" class="visually-hidden" role="status"></p>
+      <div id="more" class="more" hidden>'''),
+])
+
+edit('src/app.js', [
+ ("shorten, listWithOr, listWithAnd } from './format.js';", "shorten, listWithOr, listWithAnd, explainCin, STATUS_MEANINGS } from './format.js';"),
+ ("  similar: byId('similar'),", "  similar: byId('similar'),\n  about: byId('about'),\n  aboutNumber: byId('about-number'),\n  aboutStatus: byId('about-status'),\n  statusHelp: byId('status-help'),\n  statusHelpButton: byId('status-help-button'),\n  announce: byId('announce'),"),
+ ("  renderList(result, groups);\n}\n", "  renderList(result, groups);\n  renderAbout(result);\n}\n"),
+ ("function renderFilters(result) {", '''const statusDot = (status) => el('span', { class: `dot ${statusClass(status)}`, 'aria-hidden': 'true' });
+
+/** The "?" next to Status: each status in plain words. */
+function buildStatusHelp() {
+  const known = index.statuses.filter((status) => STATUS_MEANINGS[status]);
+  dom.statusHelp.replaceChildren(
+    ...known.map((status) => el('div', {}, el('dt', {}, statusDot(status), status), el('dd', {}, STATUS_MEANINGS[status]))),
+  );
+}
+
+/** With one company left there is room to explain its number and its status. */
+function renderAbout(result) {
+  const only = result.matches.length === 1 && !noRealMatch(result) ? result.matches[0].company : null;
+  const parts = only ? explainCin(only.cin, index.stateCodes) : [];
+  dom.about.hidden = !parts.length;
+  if (!parts.length) return;
+  dom.aboutNumber.replaceChildren(...parts.map(({ part, meaning }) => el('div', {}, el('dt', {}, part), el('dd', {}, meaning))));
+  const meaning = STATUS_MEANINGS[only.status];
+  dom.aboutStatus.hidden = !meaning;
+  dom.aboutStatus.replaceChildren(...(meaning ? [el('strong', {}, `${only.status}: `), meaning] : []));
+}
+
+function renderFilters(result) {'''),
+ ("    buildFilters();\n    wireEvents();", "    buildFilters();\n    buildStatusHelp();\n    wireEvents();"),
+ ("    button.classList.add('is-done');\n", "    button.classList.add('is-done');\n    dom.announce.textContent = button.textContent === 'Copied' ? `Copied ${button.dataset.cin}` : 'Company number selected';\n"),
+ ("      button.classList.remove('is-done');\n", "      button.classList.remove('is-done');\n      dom.announce.textContent = '';\n"),
+ ("  dom.clearFilters.addEventListener('click', () => jump(noFilters()));\n", "  dom.clearFilters.addEventListener('click', () => jump(noFilters()));\n  dom.statusHelpButton.addEventListener('click', () => {\n    dom.statusHelp.hidden = !dom.statusHelp.hidden;\n    dom.statusHelpButton.setAttribute('aria-expanded', String(!dom.statusHelp.hidden));\n  });\n"),
+])
+
+edit('styles.css', [
+ (".lede {\n  margin-top: 0.625rem;\n  max-width: 38rem;", ".lede {\n  margin-top: 0.625rem;\n  max-width: 52rem;\n  text-wrap: balance; /* no single word left alone on the last line */"),
+ (".field-clear:hover {", '''/* The "/" shortcut, shown where there is a keyboard and the box is empty and idle. */
+.field-key {
+  display: none;
+  position: absolute;
+  right: 1.125rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+.field-key kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-left: 0.125rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: inherit;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+  .field input:placeholder-shown:not(:focus) ~ .field-key {
+    display: block;
+  }
+}
+
+.field-clear:hover {'''),
+ (".chips-list {\n  position: relative;", '''.help {
+  position: relative;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-left: 0.125rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--violet);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.help:hover,
+.help[aria-expanded='true'] {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: var(--paper);
+}
+
+/* A finger-sized target around a small button. */
+.help::after {
+  content: '';
+  position: absolute;
+  inset: -0.6875rem;
+}
+
+.status-help {
+  display: grid;
+  gap: 0.5rem 2.5rem;
+  margin: 1rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--rule);
+}
+
+.status-help dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-weight: 600;
+}
+
+.status-help dd {
+  margin: 0;
+  padding-left: 1.0625rem;
+  color: var(--ink-soft);
+}
+
+.chips-list {
+  position: relative;'''),
+ ("/* ------------------------------------------------- nothing found / errors */", '''/* ------------------------------------------- one company: its number, explained */
+
+.about {
+  margin-top: 2rem;
+  color: var(--ink-soft);
+}
+
+.about h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.about strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.number-parts {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.number-parts > div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.375rem;
+}
+
+.number-parts dt {
+  font: 500 1rem/1.4 var(--mono);
+  color: var(--ink);
+}
+
+.number-parts dd {
+  margin: 0;
+}
+
+/* ------------------------------------------------- nothing found / errors */'''),
+ ("  .filters-row {\n    gap: 0.75rem 2rem;\n  }\n", '''  .filters-row {
+    gap: 0.75rem 2rem;
+  }
+
+  .examples {
+    text-wrap: balance;
+  }
+
+  .status-help {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Side by side, in the order they are written in the number. */
+  .number-parts {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .number-parts > div {
+    display: block;
+    flex: 1 1 0;
+    padding-top: 0.5rem;
+    border-top: 3px solid var(--violet);
+  }
+
+  .number-parts dt {
+    font-size: 1.125rem;
+  }
+
+  .number-parts dd {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+'''),
+])
+edit('tests/format.test.js', [("import { formatDate, formatCapital, formatRupees, shorten, listWithOr } from '../src/format.js';", '''import { readFileSync } from 'node:fs';
+import { formatDate, formatCapital, formatRupees, shorten, listWithOr, explainCin, STATUS_MEANINGS } from '../src/format.js';
+import { parseCsv } from '../src/csv.js';
+import { buildIndex } from '../src/search.js';
+
+const index = buildIndex(parseCsv(readFileSync(new URL('../data/companies.csv', import.meta.url), 'utf8')));''')])
+t = pathlib.Path('tests/format.test.js'); t.write_text(t.read_text().rstrip('\n') + '''
+
+test('a company number is explained part by part', () => {
+  const parts = explainCin('U26441RJ1988PLC100137', index.stateCodes);
+  assert.equal(parts.map(({ part }) => part).join(''), 'U26441RJ1988PLC100137', 'the parts add up to the number');
+  assert.deepEqual(parts.map(({ meaning }) => meaning), [
+    'Not listed on a stock exchange', 'Industry code', 'Rajasthan', 'Year it was incorporated', 'Public company', 'Registration number',
+  ]);
+  assert.deepEqual(explainCin('not a number'), []);
+});
+
+test('the explanation agrees with the record, for every company in the list', () => {
+  for (const company of index.companies) {
+    const [, , state, year, type] = explainCin(company.cin, index.stateCodes);
+    assert.equal(state.meaning, company.state, company.cin);
+    assert.equal(year.part, company.incorporated.slice(0, 4), company.cin);
+    assert.equal(type.meaning, /Private/.test(company.name) ? 'Private company' : 'Public company', company.cin);
+  }
+});
+
+test('every status in the list has a plain meaning', () => {
+  for (const status of index.statuses) assert.ok(STATUS_MEANINGS[status], status);
+});
+''')
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); "$R/$G/runtime/bin/node" --check src/app.js && "$R/$G/runtime/bin/node" --test 2>&1 | grep -v '^✔' | head -30
+````
+
+**Tool call: `Bash`**
+
+Serve the project locally on port 4173 to check the details in the browser
+
+````bash
+/opt/anaconda3/bin/python3 -I -m http.server 4173 --bind 127.0.0.1 --directory /Users/chetanreddy/Desktop/TradeGrid/filesure-company-search
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ℹ tests 62
+ℹ suites 0
+ℹ pass 62
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1445.019791
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Command running in background with ID: bsr4k2676. Output is being written to: /private/tmp/claude-501/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tasks/bsr4k2676.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+Tests pass, including one that checks the explanation agrees with the record for all 600 companies. Now to see how it looks.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 3 of 4 is in progress.
+````
+
+</details>
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of ['src/app.js','src/search.js','src/format.js','index.html','styles.css']) await fetch(f, { cache: 'reload' }); 'refreshed'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=U26441RJ1988PLC100137",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.7
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "A to Z",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "document.getElementById('query').blur(); document.getElementById('status-help-button').click(); ({ hint: getComputedStyle(document.querySelector('.field-key')).display, expanded: document.getElementById('status-help-button').getAttribute('aria-expanded'), hover: matchMedia('(hover: hover) and (pointer: fine)').matches })"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.7
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 375,
+        "height": 812,
+        "colorScheme": "dark",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=Everline+Foods",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "document.getElementById('status-help-button').click(); document.documentElement.scrollWidth - document.documentElement.clientWidth"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "scroll",
+        "coordinate": [
+          340,
+          900
+        ],
+        "scroll_direction": "down",
+        "scroll_amount": 10,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "onlyErrors": true
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (4 screenshots not embedded)</summary>
+
+````
+[resize_window] Viewport set to 1280x800 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "refreshed"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/?q=U26441RJ1988PLC100137
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("http://127.0.0.1:4173/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 896x560 0.7-scale view; coordinate frame: 1280x800.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("http://127.0.0.1:4173/?q=U26441RJ1988PLC100137")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502327183-lle1ki.jpg]
+[navigate] navigated to http://127.0.0.1:4173/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "expanded": "true",
+  "hint": "block",
+  "hover": true
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 896x560 0.7-scale view; coordinate frame: 1280x800.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502327183-tdm1k6.jpg]
+[resize_window] Viewport set to 375x812 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a si
+[… 3,849 more characters of output not shown]
+````
+
+</details>
+
+*Progress note:* Three things in the details look off to me: a broken "Try a misspelt…" line, violet bars on a colour this page reserves for buttons, and "Status" sitting 2px off the phone edge. I'll fix those, then test every width and the keyboard with real key presses.
+
+**Tool call: `Bash`**
+
+Fix the example line, the bar colour and the phone alignment
+
+````bash
+/opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (path, old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+edit('index.html', [
+ ('blupeak tradng</button>, a former name like', 'blupeak tradng</button>, an old name like'),
+ ('Everline Foods</button>, or a company number like', 'Everline Foods</button>, or a number like'),
+])
+edit('styles.css', [
+ ("  .examples {\n    text-wrap: balance;\n  }\n", "  .examples {\n    max-width: none;\n  }\n"),
+ ("    border-top: 3px solid var(--violet);\n  }\n\n  .number-parts dt", "    border-top: 2px solid var(--line-strong);\n  }\n\n  .number-parts dt"),
+ (".chips legend {\n  float: left;", ".chips legend {\n  float: left;\n  padding: 0;"),
+])
+EOF
+grep -n "legend" styles.css | head
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of ['index.html','styles.css']) await fetch(f, { cache: 'reload' }); 'refreshed'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "A to Z",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "document.getElementById('state').focus(); 'focused the state menu'"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "key",
+        "text": "Tab",
+        "tabId": "seed",
+        "action_summary": "Moves keyboard focus to the status help button"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "key",
+        "text": "Return",
+        "tabId": "seed",
+        "action_summary": "Opens the status help with the keyboard"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ focused: document.activeElement.id, open: !document.getElementById('status-help').hidden })"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "key",
+        "text": "Return",
+        "tabId": "seed",
+        "action_summary": "Closes the status help with the keyboard"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "key",
+        "text": "/",
+        "tabId": "seed",
+        "action_summary": "Jumps to the search box with the shortcut"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "type",
+        "text": "everline foods",
+        "tabId": "seed",
+        "action_summary": "Types a former name into the search box"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ helpOpen: !document.getElementById('status-help').hidden, focused: document.activeElement.id, typed: document.getElementById('query').value, pressHint: getComputedStyle(document.querySelector('.field-key')).display, explained: [...document.querySelectorAll('#about-number > div')].map((d) => d.innerText.replace(/\\s+/g, ' ')), status: document.getElementById('about-status').textContent })"
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "find",
+      "input": {
+        "query": "Copy company number U91543WB1991PTC100411",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "window.__said = []; new MutationObserver(() => window.__said.push(document.getElementById('announce').textContent)).observe(document.getElementById('announce'), { childList: true, characterData: true, subtree: true }); document.querySelector('.copy').click(); await new Promise((r) => setTimeout(r, 1900)); window.__said"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 320,
+        "height": 640,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=Everline+Foods",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); document.getElementById('status-help-button').click(); const bad = []; for (const v of ['Everline Foods', '', 'manthan logistics', 'Reliance Foods', 'x'.repeat(120)]) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); if (d.scrollWidth > d.clientWidth) bad.push([v.slice(0, 15), d.scrollWidth - d.clientWidth]); } return { screen: d.clientWidth, tooWide: bad }; })()"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 375,
+        "height": 812,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=Everline+Foods",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); const left = (s) => +document.querySelector(s).getBoundingClientRect().left.toFixed(1); document.getElementById('status-help-button').click(); const bad = []; for (const v of ['Everline Foods', '', 'manthan logistics', 'Reliance Foods', 'x'.repeat(120)]) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); if (d.scrollWidth > d.clientWidth) bad.push([v.slice(0, 15), d.scrollWidth - d.clientWidth]); } const r = document.createRange(); r.selectNodeContents(document.querySelector('.chips legend')); return { screen: d.clientWidth, tooWide: bad, leftEdges: { title: left('h1'), box: left('.field'), statusText: +r.getBoundingClientRect().left.toFixed(1) } }; })()"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 768,
+        "height": 1024,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=Everline+Foods",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); document.getElementById('status-help-button').click(); const bad = []; for (const v of ['', 'manthan logistics', 'Reliance Foods', 'x'.repeat(120), 'Everline Foods']) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); if (d.scrollWidth > d.clientWidth) bad.push([v.slice(0, 15), d.scrollWidth - d.clientWidth]); } return { screen: d.clientWidth, tooWide: bad }; })()"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1024,
+        "height": 768,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "A to Z",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); document.getElementById('status-help-button').click(); const bad = []; for (const v of ['Everline Foods', 'manthan logistics', 'Reliance Foods', 'x'.repeat(120), '']) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); if (d.scrollWidth > d.clientWidth) bad.push([v.slice(0, 15), d.scrollWidth - d.clientWidth]); } q.blur(); return { screen: d.clientWidth, tooWide: bad }; })()"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "onlyErrors": true
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+345:.chips legend {
+890:  .chips legend {
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (1 screenshot not embedded)</summary>
+
+````
+[resize_window] Viewport set to 1280x800 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "refreshed"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "focused the state menu"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:key] pressed Tab x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:key] pressed Return x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "focused": "status-help-button",
+  "open": true
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 768x480 0.6-scale view; coordinate frame: 1280x800.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502361994-719vwt.jpg]
+[computer:key] pressed Return x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:key] pressed / x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:type] typed 14 chars
+
+
+Tab Context:
+- Executed on tabId: seed
+[… 1,017 more characters of output not shown]
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (2 screenshots not embedded)</summary>
+
+````
+[find] Found 1 match(es) for "Copy company number U91543WB1991PTC100411":
+- button "Copy company number U91543WB1991PTC100411" [ref_40709] type="button"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "everline foods - Company search" ("http://127.0.0.1:4173/?q=everline+foods")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] [
+  "Copied U91543WB1991PTC100411",
+  ""
+]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "everline foods - Company search" ("http://127.0.0.1:4173/?q=everline+foods")
+- Viewport: emulating 1280x800 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[resize_window] Viewport set to 320x640 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "everline foods - Company search" ("http://127.0.0.1:4173/?q=everline+foods")
+- Viewport: emulating 320x640 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/?q=Everline+Foods
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+- Viewport: emulating 320x640 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+- Viewport: emulating 320x640 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "screen": 320,
+  "tooWide": []
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… - Company search" ("http://127.0.0.1:4173/?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+- Viewport: emulating 320x640 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[resize_window] Viewport set to 375x812 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… - Company search" ("http://127.0.0.1:4173/?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/?q=Everline+Foods
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "leftEdges": {
+    "box": 16,
+    "statusText": 16,
+    "title": 16
+  },
+  "screen": 375,
+  "tooWide": []
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… - Company search" ("http://127.0.0.1:4173/?q=xxxxxxxxxxxxxxx
+[… 5,923 more characters of output not shown]
+````
+
+</details>
+
+*Progress note:* The keyboard, width and alignment checks all pass, but at 1024px a "?" pushed the status filters onto a second row. I'm tightening the spacing to restore that row before publishing.
+
+**Tool call: `Bash`**
+
+Tighten the filter row spacing and describe the new details in the README
+
+````bash
+/opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (path, old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+edit('styles.css', [
+ ("  .filters-row {\n    gap: 0.75rem 2rem;\n  }", "  .filters-row {\n    gap: 0.75rem 1.25rem;\n  }"),
+ (".chips legend {\n  float: left;\n  padding: 0;\n  margin-right: 0.625rem;", ".chips legend {\n  float: left;\n  padding: 0;\n  margin-right: 0.375rem;"),
+ ("  height: 1.375rem;\n  margin-left: 0.125rem;", "  height: 1.375rem;\n  margin-left: 0.25rem;"),
+])
+edit('README.md', [
+ ("- **Handles odd input:**", "- **Explains the register's own terms.** A \"?\" next to Status says what Amalgamated, Strike Off and the others mean in plain words. When a search comes down to one company, its number is explained part by part (not listed, industry code, state, year, private or public, registration number). A test checks that explanation against the record of every company in the list.\n- **Handles odd input:**"),
+ ("(`/` jumps to the search box, `Esc` clears it) and with a screen reader (result counts are announced; every fact has a label).", "(`/` jumps to the search box, and the box says so; `Esc` clears it) and with a screen reader (result counts and copied numbers are announced; every fact has a label)."),
+ ("| `src/format.js` | Dates, rupees in lakh and crore |", "| `src/format.js` | How values are shown: dates, rupees in lakh and crore, what a status or a company number means |"),
+ ("| `tests/` | 59 tests,", "| `tests/` | 62 tests,"),
+ ("runs 59 tests,", "runs 62 tests,"),
+])
+EOF
+sed -n '/^\.chips legend/,/^}/p' styles.css
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of ['styles.css']) await fetch(f, { cache: 'reload' }); 'refreshed'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "A to Z",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const top = (s) => Math.round(document.querySelector(s).getBoundingClientRect().top); const q = document.getElementById('query'); const row = () => Math.abs(top('#state') - top('#statuses')) < 8; const out = { width: innerWidth, oneRow: row() }; q.value = 'manthan'; q.dispatchEvent(new Event('input', { bubbles: true })); out.oneRowWhileSearching = row(); out.tooWide = document.documentElement.scrollWidth - document.documentElement.clientWidth; return out; })()"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1440,
+        "height": 900,
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=kaveria+trading",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "match",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 375,
+        "height": 812,
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4173/?q=Everline+Foods",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "match",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ width: document.documentElement.clientWidth, tooWide: document.documentElement.scrollWidth - document.documentElement.clientWidth })"
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+.chips legend {
+  float: left;
+  padding: 0;
+  margin-right: 0.375rem;
+}
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (2 screenshots not embedded)</summary>
+
+````
+[javascript_tool:javascript_exec] "refreshed"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1024x768 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1024x768 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/")
+- Viewport: emulating 1024x768 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] {
+  "oneRow": true,
+  "oneRowWhileSearching": true,
+  "tooWide": 0,
+  "width": 1024
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "manthan - Company search" ("http://127.0.0.1:4173/?q=manthan")
+- Viewport: emulating 1024x768 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[resize_window] Viewport set to 1440x900 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "manthan - Company search" ("http://127.0.0.1:4173/?q=manthan")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/?q=kaveria+trading
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/?q=kaveria+trading")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "kaveria trading - Company search" ("http://127.0.0.1:4173/?q=kaveria+trading")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 1280x800
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "kaveria trading - Company search" ("http://127.0.0.1:4173/?q=kaveria+trading")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes). Clicks and zoom regions take positions in 1280x800, not in the viewport's size.
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502383384-jcui8p.jpg]
+[resize_window] Viewport set to 375x812 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. To keep a size after your turn, the user can pick Mobile, Tablet, 1024 × 768 or 1280 × 800 in the pane's Viewport menu, where Responsive clears it; any other size you set again next turn. Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "kaveria trading - Company search" ("http://127.0.0.1:4173/?q=kaveria+trading")
+- Viewport: emulating 375x812 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://127.0.0.1:4173/?q=Everline+Foods
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+- Viewport: emulating 375x8
+[… 1,573 more characters of output not shown]
+````
+
+</details>
+
+Everything is back on one row. Publishing now, with fresh screenshots for the README.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "advance": true
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan updated: step 4 of 4 is in progress.
+````
+
+</details>
+
+**Tool call: `Bash`**
+
+Refresh screenshots, run tests, commit, push, and wait until the live files match
+
+````bash
+T=/Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results && cp "$T/mcp-Claude_Browser-blob-1798502383384-jcui8p.jpg" docs/laptop.jpg && cp "$T/mcp-Claude_Browser-blob-1798502383384-j5vozs.jpg" docs/phone.jpg && chmod 644 docs/*.jpg; lsof -ti tcp:4173 | xargs kill
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); "$R/$G/runtime/bin/node" --test 2>&1 | grep -E '^ℹ (pass|fail)' && git add -A && git commit -q -F - <<'EOF'
+Explain the register's terms, and small finishing touches
+
+A "?" next to Status says what each status means in plain words. When a
+search comes down to one company, its number is explained part by part;
+a test checks that against the record of all 600 companies.
+
+The search box shows the "/" shortcut on laptops, a copied number is
+announced to screen readers, and the intro and example lines no longer
+break badly.
+
+62 tests.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+EOF
+git push 2>&1 | tail -1; U=https://codergoner.github.io/filesure-company-search; for i in $(seq 1 20); do curl -s --max-time 6 "$U/styles.css" | cmp -s - styles.css && { echo "live after about $((i*4))s"; break; }; sleep 4; done; for f in index.html styles.css src/app.js src/format.js src/search.js; do curl -s --max-time 6 "$U/$f" | cmp -s - "$f" && echo "same: $f" || echo "DIFFERENT: $f"; done
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ℹ pass 62
+ℹ fail 0
+   41a4edb..54e7f4d  main -> main
+live after about 32s
+same: index.html
+same: styles.css
+same: src/app.js
+same: src/format.js
+same: src/search.js
+````
+
+</details>
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop",
+        "colorScheme": "light",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of ['index.html','styles.css','src/app.js','src/search.js','src/format.js']) await fetch(f, { cache: 'reload' }); 'refreshed'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "matches",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); const type = (v) => { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); }; const explained = () => document.getElementById('about').hidden ? 'hidden' : document.querySelectorAll('#about-number > div').length + ' parts, ' + document.getElementById('about-status').textContent; const out = { oneCompany: explained() }; document.getElementById('status-help-button').click(); out.help = document.querySelectorAll('#status-help > div').length; for (const v of ['blupeak tradng', 'BluepakInfraPvtLtd', 'Reliance Foods', 'tata sons', 'bluepeak trading west bengal', '']) { type(v); out[v || 'empty'] = document.getElementById('summary').textContent + ' | explained: ' + explained(); } out.tooWide = d.scrollWidth - d.clientWidth; return out; })()"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "onlyErrors": true
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `Bash`**
+
+Check the tests and deployment passed on GitHub
+
+````bash
+for i in $(seq 1 8); do R=$(curl -s --max-time 6 "https://api.github.com/repos/Codergoner/filesure-company-search/actions/runs?per_page=4" | /opt/anaconda3/bin/python3 -I -c "import json,sys; [print(r['name'], '|', r['status'], '|', r['conclusion']) for r in json.load(sys.stdin).get('workflow_runs', []) if r['head_sha'].startswith('54e7f4d')]"); [ "$(echo "$R" | grep -c success)" = 2 ] && break; sleep 5; done; echo "$R"
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[resize_window] Viewport emulation cleared; the tab is back to the pane's responsive size (desktop). Color scheme emulation set to light on this tab; it survives reloads until you set the other value or the pane re-syncs the tab to the app theme.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("http://127.0.0.1:4173/?q=Everline+Foods")
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+[javascript_tool:javascript_exec] "refreshed"
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[computer:wait] waited 5.0s. The condition wasn't met. Check the page before you act. Text in frames and form fields isn't seen.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[browser_batch] Stopped before actions[5] (javascript_tool:javascript_exec): what actions[4] waited for may not have happened yet. actions[5] and the 1 after it were not run. Earlier actions did run, so do not repeat them.
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Tests | completed | success
+pages build and deployment | completed | success
+````
+
+</details>
+
+The files are live, but this time the page didn't show a result within 5 seconds. I'm not going to assume that's a glitch, so I'm looking at what it's actually showing.
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ summary: document.getElementById('summary').textContent, empty: document.getElementById('empty').innerText, stateMenuReady: !document.getElementById('state').disabled, loaded: performance.getEntriesByType('resource').map((r) => [r.name.split('/').slice(-1)[0].slice(0, 30), r.responseStatus, Math.round(r.startTime), Math.round(r.duration)]) })"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "read_network_requests",
+      "input": {
+        "tabId": "seed",
+        "limit": 25
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (1 screenshot not embedded)</summary>
+
+````
+[javascript_tool:javascript_exec] {
+  "empty": "",
+  "loaded": [
+    [
+      "css2?family=Anek+Latin:wdth,wg",
+      0,
+      18,
+      3
+    ],
+    [
+      "styles.css",
+      200,
+      18,
+      3
+    ],
+    [
+      "companies.csv",
+      200,
+      18,
+      4
+    ],
+    [
+      "text.js",
+      200,
+      18,
+      4
+    ],
+    [
+      "search.js",
+      200,
+      18,
+      4
+    ],
+    [
+      "csv.js",
+      200,
+      18,
+      4
+    ],
+    [
+      "format.js",
+      200,
+      18,
+      4
+    ],
+    [
+      "app.js",
+      200,
+      18,
+      4
+    ]
+  ],
+  "stateMenuReady": true,
+  "summary": "Loading the company list…"
+}
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[read_console_messages] [error] Uncaught (in promise) TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at buildStatusHelp (https://codergoner.github.io/filesure-company-search/src/app.js:193:18)
+    at start (https://codergoner.github.io/filesure-company-search/src/app.js:600:5)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[computer:screenshot] Screenshot size: 606x454 0.5-scale view; coordinate frame: 1211x908.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502457062-fi01ix.jpg]
+[read_network_requests] [80974.331] GET http://127.0.0.1:4173/src/text.js → 200 OK (from an earlier page load)
+[80974.332] GET http://127.0.0.1:4173/src/csv.js → 200 OK (from an earlier page load)
+[80974.333] GET http://127.0.0.1:4173/src/format.js → 200 OK (from an earlier page load)
+[80974.334] GET http://127.0.0.1:4173/src/app.js → 200 OK (from an earlier page load)
+[EBFE1528EEED602B3BA9269A4206F845] GET https://codergoner.github.io/filesure-company-search/ → 200  (from an earlier page load)
+[81086.3] GET https://codergoner.github.io/filesure-company-search/styles.css → 200  (from an earlier page load)
+[81086.4] GET https://codergoner.github.io/filesure-company-search/data/companies.csv → 200  (from an earlier page load)
+[81086.5] GET https://codergoner.github.io/filesure-company-search/src/search.js → 200  (from an earlier page load)
+[81086.6] GET https://codergoner.github.io/filesure-company-search/src/text.js → 200  (from an earlier page load)
+[81086.7] GET https://codergoner.github.io/filesure-company-search/src/csv.js → 200  (from an earlier page load)
+[81086.8] GET https://codergoner.github.io/filesure-company-search/src/format.js → 200  (from an earlier page load)
+[81086.9] GET https://codergoner.github.io/filesure-company-search/src/app.js → 200  (from an earlier page load)
+[81086.27] GET https://codergoner.github.io/filesure-company-search/index.html → 200  (from an earlier page load)
+[81086.28] GET https://codergoner.github.io/filesure-company-search/styles.css → 200  (from an earlier page load)
+[81086.29] GET https://codergoner.github.io/filesure-company-search/src/app.js → 200  (from an earlier page load)
+[81086.30] GET https://codergoner.github.io/filesure-company-search/src/search.js → 200  (from an earlier page load)
+[81086.31] GET https://codergoner.github.io/filesure-company-search/src/format.js → 200  (from an earlier page load)
+[7EB06964EF71FB88CC7F4F567683C347] GET https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137 → 200 
+[81086.35] GET https://codergoner.github.io/filesure-company-search/styles.css → 200 
+[81086.36] GET https://codergoner.github.io/filesure-company-search/data/companies.csv → 200 
+[81086.37] GET https://codergoner.github.io/filesure-company-search/src/search.js → 200 
+[81086.38] GET https://codergoner.github.io/filesure-company-search/src/text.js → 200 
+[81086.39] GET https://codergoner.github.io/filesure-company-search/src/csv.js → 200 
+[81086.40] GET https://codergoner.github.io/filesure-company-search/src/format.js → 200 
+[81086.41] GET https://codergoner.github.io/filesure-company-search/src/app.js → 200 
+
+(Showing the last 25 of 156 matching requests; raise 'limit' to see older ones.)
+
+(322 earlier requests were dropped unread before this call — the tab only buffers the most recent ones.)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+````
+
+</details>
+
+*Progress note:* The browser held an old cached page alongside new code, which can leave visitors stuck on "Loading…" if they open the page within about 10 minutes of an update. I'm checking that a normal reload clears it, then adding a message to the page that says so.
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "setTimeout(() => location.reload(), 50); 'reloading'"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 8,
+        "until_text": "What the company number says",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ summary: document.getElementById('summary').textContent, explained: document.querySelectorAll('#about-number > div').length })"
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `Bash`**
+
+Confirm how long GitHub lets browsers keep the page, and read the start-up code
+
+````bash
+curl -sI --max-time 6 https://codergoner.github.io/filesure-company-search/ | grep -i 'cache-control'; sed -n '/^async function start() {/,$p' src/app.js
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[javascript_tool:javascript_exec] "reloading"
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[computer:wait] waited 0.4s, until the condition was met
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[javascript_tool:javascript_exec] {
+  "explained": 6,
+  "summary": "1 company matches “U26441RJ1988PLC100137”"
+}
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+cache-control: max-age=600
+async function start() {
+  dom.summary.textContent = 'Loading the company list…';
+  dom.empty.hidden = true;
+  try {
+    const response = await fetch(DATA_URL);
+    if (!response.ok) throw new Error(`The list came back with status ${response.status}`);
+    index = buildIndex(parseCsv(await response.text()));
+    if (!index.size) throw new Error('The list is empty');
+  } catch (error) {
+    console.error(error);
+    dom.summary.textContent = 'The company list did not load';
+    dom.list.replaceChildren();
+    dom.empty.hidden = false;
+    dom.empty.replaceChildren(
+      el('p', {}, 'Check your connection, then load the list again. Nothing you typed is lost.'),
+      el('div', { class: 'actions' }, actionButton('Load the list again', start, 'button')),
+    );
+    return;
+  }
+
+  if (!dom.statuses.children.length) {
+    buildFilters();
+    buildStatusHelp();
+    wireEvents();
+  }
+  const typedWhileLoading = dom.query.value;
+  readAddress();
+  if (typedWhileLoading) view.query = typedWhileLoading.slice(0, MAX_QUERY_LENGTH);
+  dom.query.value = view.query;
+  render();
+
+  // Ready to type on a laptop. On a phone this would pop the keyboard over the page.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) dom.query.focus({ preventScroll: true });
+}
+
+start();
+````
+
+</details>
+
+*Progress note:* A reload fixes the stale-helper mismatch, but a worse version leaves the code from never starting at all. I'm adding a small starter file that fetches a fresh copy once on its own and shows a retry button if that still fails.
+
+**Tool call: `Bash`**
+
+Add the starter file, and build a test server that imitates GitHub's caching with an old, a new and a broken version
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; P=/Users/chetanreddy/Desktop/TradeGrid/filesure-company-search; cd "$P" && cat > src/boot.js <<'EOF'
+// Starts the page, and recovers if it cannot start.
+//
+// Browsers keep files for a few minutes. Someone who visits just before and just
+// after an update can end up with an old page and new code, which do not fit
+// together. This file is small and stands alone so that it still works then: it
+// fetches a fresh copy of everything and reloads, once. If that does not help,
+// it says so instead of leaving "Loading…" on the screen.
+
+const TRIED = 'refreshed-after-failed-start';
+
+/** Remember across the reload that it was tried, so the page can never reload in a loop. */
+const memory = {
+  get tried() {
+    try {
+      return sessionStorage.getItem(TRIED) !== null;
+    } catch {
+      return true; // storage is blocked: do not risk a loop
+    }
+  },
+  set tried(yes) {
+    try {
+      if (yes) sessionStorage.setItem(TRIED, '1');
+      else sessionStorage.removeItem(TRIED);
+    } catch {
+      // Nothing to do: `tried` reads as true, so the message is shown.
+    }
+  },
+};
+
+async function refreshAndReload() {
+  const files = performance
+    .getEntriesByType('resource')
+    .map((entry) => entry.name)
+    .filter((url) => url.startsWith(location.origin));
+  await Promise.allSettled([location.href, ...files].map((url) => fetch(url, { cache: 'reload' })));
+  location.reload();
+}
+
+function showProblem() {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button';
+  button.textContent = 'Reload the page';
+  button.addEventListener('click', refreshAndReload);
+  document.getElementById('summary').textContent = 'The page did not start properly';
+  document.getElementById('list').replaceChildren(button);
+}
+
+try {
+  await import('./app.js');
+  memory.tried = false;
+} catch (error) {
+  console.error(error);
+  if (memory.tried) {
+    showProblem();
+  } else {
+    memory.tried = true;
+    refreshAndReload();
+  }
+}
+EOF
+/opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+def edit(path, pairs):
+    p = pathlib.Path(path); s = p.read_text()
+    for old, new in pairs:
+        assert s.count(old) == 1, (path, old[:80], s.count(old)); s = s.replace(old, new)
+    p.write_text(s)
+edit('index.html', [
+ ('<script type="module" src="src/app.js"></script>', '<script type="module" src="src/boot.js"></script>'),
+ ('    <link rel="modulepreload" href="src/search.js" />', '    <link rel="modulepreload" href="src/app.js" />\n    <link rel="modulepreload" href="src/search.js" />'),
+])
+p = pathlib.Path('src/app.js'); s = p.read_text()
+assert s.endswith("\nstart();\n"); s = s[:-len("start();\n")] + "await start(); // boot.js catches it if this fails\n"
+p.write_text(s)
+edit('README.md', [
+ ("| `src/app.js` | The only file that touches the page.", "| `src/boot.js` | Starts the page. If the browser has mixed files from before and after an update, it fetches fresh copies once, and says so if that does not help |\n| `src/app.js` | Runs the page."),
+ ("| This README said every rule had a test. Most did not |", "| Just after an update, the page could stay on \"Loading…\" for ever: the browser had kept the old page for its 10 minutes and paired it with new code | Checking the live page after publishing, and reading the browser console when it did not load | A small starter file notices, fetches fresh copies once, and shows a message if that fails |\n| This README said every rule had a test. Most did not |"),
+])
+EOF
+# a server that lets files be kept for 10 minutes, like GitHub Pages, and can switch between two versions
+rm -rf "$S/mix" && mkdir -p "$S/mix/old" "$S/mix/new" "$S/mix/broken"; git archive 41a4edb index.html styles.css src data | tar -x -C "$S/mix/old"; cp src/boot.js "$S/mix/old/src/"; sed -i '' 's#src="src/app.js"#src="src/boot.js"#' "$S/mix/old/index.html"; sed -i '' 's/^start();$/await start();/' "$S/mix/old/src/app.js"
+cp -R index.html styles.css src data "$S/mix/new/"; cp -R index.html styles.css src data "$S/mix/broken/"; printf '\nthrow new Error("always broken");\n' >> "$S/mix/broken/src/app.js"
+cat > "$S/an/mixserver.py" <<'EOF'
+import http.server, pathlib, sys
+root = pathlib.Path(sys.argv[1]); state = {'version': 'old'}
+class H(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        path = self.path.split('?')[0]
+        if path.startswith('/use/'):
+            state['version'] = path[5:]; self.send_response(200); self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(state['version'].encode()); return
+        super().do_GET()
+    def translate_path(self, path): return str(root / state['version'] / (path.split('?')[0].lstrip('/') or 'index.html'))
+    def end_headers(self):
+        if not self.path.startswith('/use/'): self.send_header('Cache-Control', 'max-age=600')
+        super().end_headers()
+    def log_message(self, *a): pass
+http.server.ThreadingHTTPServer(('127.0.0.1', 4174), H).serve_forever()
+EOF
+R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); for f in src/boot.js src/app.js; do "$R/$G/runtime/bin/node" --check "$f" && echo "ok $f"; done; "$R/$G/runtime/bin/node" --test 2>&1 | grep -E '^ℹ (pass|fail)'; git status --short
+````
+
+**Tool call: `Bash`**
+
+Run the caching test server on port 4174
+
+````bash
+/opt/anaconda3/bin/python3 -I /private/tmp/claude-501/s/845886748983/scratchpad/an/mixserver.py /private/tmp/claude-501/s/845886748983/scratchpad/mix
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ok src/boot.js
+ok src/app.js
+ℹ pass 62
+ℹ fail 0
+ M README.md
+ M index.html
+ M src/app.js
+?? src/boot.js
+[This command modified 3 files you've previously read: src/app.js, README.md, index.html. Call Read before editing.]
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Command running in background with ID: bnb31suf6. Output is being written to: /private/tmp/claude-501/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tasks/bnb31suf6.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+Now replaying exactly what went wrong, plus the worse version, and a page that's truly broken to make sure it can't reload in a loop.
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/use/old",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 5,
+        "until_text": "match",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "const a = { version: document.getElementById('status-help') ? 'new' : 'old', summary: document.getElementById('summary').textContent }; await fetch('/use/new'); await fetch('src/app.js', { cache: 'reload' }); await fetch('src/format.js', { cache: 'reload' }); a"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/use/new",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ test: '1: old page + new code', version: document.getElementById('status-help') ? 'new' : 'old', summary: document.getElementById('summary').textContent, howLoaded: performance.getEntriesByType('navigation')[0].type, flagCleared: sessionStorage.length === 0 })"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "limit": 5
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "await fetch('/use/old'); for (const f of ['src/format.js']) await fetch(f, { cache: 'reload' }); await fetch('/use/new'); 'only the old helper file is kept'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/use/new",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ test: '2: new code + old helper', summary: document.getElementById('summary').textContent, howLoaded: performance.getEntriesByType('navigation')[0].type, flagCleared: sessionStorage.length === 0 })"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "limit": 5
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "await fetch('/use/broken'); for (const f of ['src/app.js', location.href]) await fetch(f, { cache: 'reload' }); 'the site is now really broken'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/use/broken",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "window.__loadedAt = performance.timeOrigin; ({ test: '3: really broken', summary: document.getElementById('summary').textContent, button: document.querySelector('#list button')?.textContent })"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ stillTheSameLoadSoNoLoop: window.__loadedAt === performance.timeOrigin })"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "await fetch('/use/new'); document.querySelector('#list button').click(); 'site repaired, button pressed'"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ test: '4: button after repair', summary: document.getElementById('summary').textContent, flagCleared: sessionStorage.length === 0 })"
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[navigate] navigated to http://127.0.0.1:4174/use/old
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/use/old" ("http://127.0.0.1:4174/use/old")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "summary": "25 companies match “bluepeak”",
+  "version": "old"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[navigate] navigated to http://127.0.0.1:4174/use/new
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/use/new" ("http://127.0.0.1:4174/use/new")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "flagCleared": true,
+  "howLoaded": "navigate",
+  "summary": "25 companies match “bluepeak”",
+  "test": "1: old page + new code",
+  "version": "new"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[read_console_messages] No console logs.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] "only the old helper file is kept"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[navigate] navigated to http://127.0.0.1:4174/use/new
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/use/new" ("http://127.0.0.1:4174/use/new")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "flagCleared": true,
+  "howLoaded": "navigate",
+  "summary": "25 companies match “bluepeak”",
+  "test": "2: new code + old helper"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[read_console_messages] No console logs.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (1 screenshot not embedded)</summary>
+
+````
+[javascript_tool:javascript_exec] "the site is now really broken"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[navigate] navigated to http://127.0.0.1:4174/use/broken
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/use/broken" ("http://127.0.0.1:4174/use/broken")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "button": "Reload the page",
+  "summary": "The page did not start properly",
+  "test": "3: really broken"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "stillTheSameLoadSoNoLoop": true
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:screenshot] Screenshot size: 606x454 0.5-scale view; coordinate frame: 1211x908.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502550178-vht4y8.jpg]
+[javascript_tool:javascript_exec] "site repaired, button pressed"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "flagCleared": true,
+  "summary": "25 companies match “bluepeak”",
+  "test": "4: button after repair"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+````
+
+</details>
+
+*Progress note:* The broken-page test passed on one attempt with no loop, but tests 1 and 2 can't be counted because the browser never served its saved copies. I'm having the local server hand out the stale files until a fresh copy is requested.
+
+**Tool call: `Bash`**
+
+Rewrite the test server so chosen files stay old until a fresh copy is requested
+
+````bash
+S=/private/tmp/claude-501/s/845886748983/scratchpad; lsof -ti tcp:4174 | xargs kill; /opt/anaconda3/bin/python3 -I - <<'EOF'
+import pathlib
+p = pathlib.Path('/private/tmp/claude-501/s/845886748983/scratchpad/an/mixserver.py')
+p.write_text('''"""Acts like a browser that kept some old files: the named files stay old until a fresh copy is asked for."""
+import http.server, pathlib, sys
+root = pathlib.Path(sys.argv[1]); stale = set(); log = []
+class H(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        path = self.path.split('?')[0].lstrip('/')
+        if path.startswith(('mix/', 'log')):
+            body = '\\n'.join(log).encode()
+            if path.startswith('mix/'): stale.clear(); stale.update(path[4:].split(',')); log.clear(); body = b'<p>set</p>'
+            self.send_response(200); self.send_header('Content-Type', 'text/html'); self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(body); return
+        name = path or 'index.html'
+        if self.headers.get('Cache-Control') == 'no-cache' and self.headers.get('Sec-Fetch-Dest') == 'empty': stale.discard(name)
+        if name in ('index.html', 'src/app.js', 'src/format.js'): log.append(f"{name}:{'old' if name in stale else 'new'}")
+        self.file = root / ('old' if name in stale else 'new') / name
+        super().do_GET()
+    def translate_path(self, path): return str(self.file)
+    def end_headers(self): self.send_header('Cache-Control', 'no-store'); super().end_headers()
+    def log_message(self, *a): pass
+http.server.ThreadingHTTPServer(('127.0.0.1', 4174), H).serve_forever()
+''')
+EOF
+echo ready
+````
+
+**Tool call: `Bash`**
+
+Run the rewritten test server on port 4174
+
+````bash
+/opt/anaconda3/bin/python3 -I /private/tmp/claude-501/s/845886748983/scratchpad/an/mixserver.py /private/tmp/claude-501/s/845886748983/scratchpad/mix
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 1,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/mix/index.html",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ test: '1: old page + new code', filesServed: (await (await fetch('/log')).text()).split('\\n'), howLoaded: performance.getEntriesByType('navigation')[0].type, version: document.getElementById('status-help') ? 'new' : 'old', summary: document.getElementById('summary').textContent, typed: document.getElementById('query').value, flagCleared: sessionStorage.length === 0 })"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/mix/src/format.js",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 4,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ test: '2: new code + old helper', filesServed: (await (await fetch('/log')).text()).split('\\n'), howLoaded: performance.getEntriesByType('navigation')[0].type, summary: document.getElementById('summary').textContent, flagCleared: sessionStorage.length === 0 })"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/mix/none",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://127.0.0.1:4174/?q=bluepeak",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 3,
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ test: 'control: nothing stale', filesServed: (await (await fetch('/log')).text()).split('\\n'), howLoaded: performance.getEntriesByType('navigation')[0].type, summary: document.getElementById('summary').textContent })"
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ready
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Command running in background with ID: bxmei15ks. Output is being written to: /private/tmp/claude-501/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tasks/bxmei15ks.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[computer:wait] waited 1s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[navigate] navigated to http://127.0.0.1:4174/mix/index.html
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/mix/index.html" ("http://127.0.0.1:4174/mix/index.html")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "filesServed": [
+    "index.html:old",
+    "src/format.js:new",
+    "src/app.js:new",
+    "index.html:new",
+    "src/format.js:new",
+    "src/app.js:new",
+    "index.html:new",
+    "src/app.js:new",
+    "src/format.js:new"
+  ],
+  "flagCleared": true,
+  "howLoaded": "reload",
+  "summary": "25 companies match “bluepeak”",
+  "test": "1: old page + new code",
+  "typed": "bluepeak",
+  "version": "new"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[navigate] navigated to http://127.0.0.1:4174/mix/src/format.js
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/mix/src/format.js" ("http://127.0.0.1:4174/mix/src/format.js")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "filesServed": [
+    "index.html:new",
+    "src/app.js:new",
+    "src/format.js:old",
+    "index.html:new",
+    "src/app.js:new",
+    "src/format.js:new",
+    "index.html:new",
+    "src/app.js:new",
+    "src/format.js:new"
+  ],
+  "flagCleared": true,
+  "howLoaded": "reload",
+  "summary": "25 companies match “bluepeak”",
+  "test": "2: new code + old helper"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[navigate] navigated to http://127.0.0.1:4174/mix/none
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "http://127.0.0.1:4174/mix/none" ("http://127.0.0.1:4174/mix/none")
+[navigate] navigated to http://127.0.0.1:4174/?q=bluepeak
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[computer:wait] waited 3s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+[javascript_tool:javascript_exec] {
+  "filesServed": [
+    "index.html:new",
+    "src/app.js:new",
+    "src/format.js:new"
+  ],
+  "howLoaded": "navigate",
+  "summary": "25 companies match “bluepeak”",
+  "test": "control: nothing stale"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "bluepeak - Company search" ("http://127.0.0.1:4174/?q=bluepeak")
+````
+
+</details>
+
+*Progress note:* Both bad mixes self-repaired with one automatic reload while keeping the typed search, and a normal visit loads once. I'm publishing now and will recheck the live page.
+
+**Tool call: `Bash`**
+
+Stop the test server, commit and push the recovery fix, and wait until the live files match
+
+````bash
+lsof -ti tcp:4174 | xargs kill; R="/Users/chetanreddy/Library/Application Support/Codex/artifact-sessions/runtime-generations"; G=$(ls "$R" | head -1); "$R/$G/runtime/bin/node" --test 2>&1 | grep -E '^ℹ (pass|fail)' && git add -A && git commit -q -F - <<'EOF'
+Recover when the browser mixes files from before and after an update
+
+GitHub Pages lets browsers keep files for 10 minutes. A visitor who came
+just before and just after an update could get the old page with the new
+code and stay on "Loading..." for ever. Found by checking the live page
+after publishing.
+
+src/boot.js now starts the page: if that fails it fetches fresh copies
+and reloads once, and if that fails too it says so and offers a button.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+EOF
+git push 2>&1 | tail -1; U=https://codergoner.github.io/filesure-company-search; for i in $(seq 1 20); do curl -s --max-time 6 "$U/src/boot.js" | cmp -s - src/boot.js && curl -s --max-time 6 "$U/index.html" | cmp -s - index.html && { echo "live after about $((i*4))s"; break; }; sleep 4; done; for f in index.html styles.css src/boot.js src/app.js src/format.js src/search.js; do curl -s --max-time 6 "$U/$f" | cmp -s - "$f" && echo "same: $f" || echo "DIFFERENT: $f"; done
+````
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 8,
+        "until_text": "What the company number says",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "(() => { const d = document.documentElement, q = document.getElementById('query'); const type = (v) => { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); }; const explained = () => document.getElementById('about').hidden ? 'no' : document.querySelectorAll('#about-number > div').length + ' parts'; const out = { startedBy: [...document.scripts].map((s) => s.src.split('/').pop()), oneCompany: explained() }; document.getElementById('status-help-button').click(); out.statusMeanings = document.querySelectorAll('#status-help > div').length; for (const v of ['blupeak tradng', 'BluepakInfraPvtLtd', 'Everline Foods', 'Reliance Foods', 'tata sons', 'bluepeak trading west bengal', '']) { type(v); out[v || 'empty'] = document.getElementById('summary').textContent + ' | number explained: ' + explained(); } out.tooWide = d.scrollWidth - d.clientWidth; return out; })()"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "tabId": "seed",
+        "onlyErrors": true
+      }
+    }
+  ]
+}
+````
+
+**Tool call: `Bash`**
+
+Check that the tests and deployment passed on GitHub for this version
+
+````bash
+H=$(git rev-parse HEAD); for i in $(seq 1 8); do R=$(curl -s --max-time 6 "https://api.github.com/repos/Codergoner/filesure-company-search/actions/runs?head_sha=$H" | /opt/anaconda3/bin/python3 -I -c "import json,sys; [print(r['name'], '|', r['status'], '|', r['conclusion']) for r in json.load(sys.stdin).get('workflow_runs', [])]"); [ "$(echo "$R" | grep -c success)" = 2 ] && break; sleep 5; done; echo "$R"; git status -sb | head -2
+````
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+ℹ pass 62
+ℹ fail 0
+   54e7f4d..50f8170  main -> main
+live after about 32s
+same: index.html
+same: styles.css
+same: src/boot.js
+same: src/app.js
+same: src/format.js
+same: src/search.js
+````
+
+</details>
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code></summary>
+
+````
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "U26441RJ1988PLC100137 - Company search" ("https://codergoner.github.io/filesure-company-search/?q=U26441RJ1988PLC100137")
+[javascript_tool:javascript_exec] {
+  "BluepakInfraPvtLtd": "3 companies match “BluepakInfraPvtLtd” | number explained: no",
+  "Everline Foods": "1 company matches “Everline Foods” | number explained: 6 parts",
+  "Reliance Foods": "No company matches “Reliance Foods” | number explained: no",
+  "bluepeak trading west bengal": "3 companies match “bluepeak trading” | number explained: no",
+  "blupeak tradng": "3 companies match “blupeak tradng” | number explained: no",
+  "empty": "All 600 companies, A to Z | number explained: no",
+  "oneCompany": "6 parts",
+  "startedBy": [
+    "app.js"
+  ],
+  "statusMeanings": 4,
+  "tata sons": "No company matches “tata sons” | number explained: no",
+  "tooWide": 0
+}
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+[read_console_messages] [error] Uncaught (in promise) TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at buildStatusHelp (https://codergoner.github.io/filesure-company-search/src/app.js:193:18)
+    at start (https://codergoner.github.io/filesure-company-search/src/app.js:600:5) (from an earlier page load)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+````
+
+</details>
+
+<details><summary>Output of <code>Bash</code></summary>
+
+````
+Tests | completed | success
+pages build and deployment | completed | success
+## main...origin/main
+````
+
+</details>
+
+One detail in that result: it says "startedBy: app.js", so my browser was still using the version saved a few minutes ago. The new starter hasn't been checked live yet. One reload settles it.
+
+**Tool call: `mcp__Claude_Browser__browser_batch`**
+
+````json
+{
+  "actions": [
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "for (const f of [location.href, 'index.html?q=Everline+Foods', './?q=Everline+Foods', 'src/app.js', 'src/boot.js', 'src/format.js', 'styles.css']) await fetch(f, { cache: 'reload' }); 'fresh copies'"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://codergoner.github.io/filesure-company-search/?q=Everline+Foods",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "wait",
+        "duration": 8,
+        "until_text": "What the company number says",
+        "tabId": "seed"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "tabId": "seed",
+        "text": "({ startedBy: [...document.scripts].map((s) => s.src.split('/').pop()), howLoaded: performance.getEntriesByType('navigation')[0].type, summary: document.getElementById('summary').textContent, explained: document.querySelectorAll('#about-number > div').length })"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "tabId": "seed",
+        "scale": 0.5
+      }
+    }
+  ]
+}
+````
+
+<details><summary>Output of <code>mcp__Claude_Browser__browser_batch</code> (1 screenshot not embedded)</summary>
+
+````
+[javascript_tool:javascript_exec] "fresh copies"
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/")
+[navigate] navigated to https://codergoner.github.io/filesure-company-search/?q=Everline+Foods
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Company search" ("https://codergoner.github.io/filesure-company-search/?q=Everline+Foods")
+[computer:wait] waited 0.0s: the page already showed this text
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("https://codergoner.github.io/filesure-company-search/?q=Everline+Foods")
+[javascript_tool:javascript_exec] {
+  "explained": 6,
+  "howLoaded": "navigate",
+  "startedBy": [
+    "boot.js"
+  ],
+  "summary": "1 company matches “Everline Foods”"
+}
+
+(captured at origin https://codergoner.github.io)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("https://codergoner.github.io/filesure-company-search/?q=Everline+Foods")
+[computer:screenshot] Screenshot size: 606x454 0.5-scale view; coordinate frame: 1211x908.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Everline Foods - Company search" ("https://codergoner.github.io/filesure-company-search/?q=Everline+Foods")
+[Image: source: /Users/chetanreddy/.claude/projects/-Users-chetanreddy-Desktop-TradeGrid/d1fe9855-7bd1-4036-926b-9ebce288fa47/tool-results/mcp-Claude_Browser-blob-1798502670950-7ihagw.jpg]
+````
+
+</details>
+
+I took "nice details" to mean small touches on the page, and they're now on the [live page](https://codergoner.github.io/filesure-company-search/). If you had it open, refresh once.
+
+**What's new:**
+1. **The company number is explained.** When a search finds one company, the page breaks its number into parts: not listed on a stock exchange, industry code, state, year, private or public, registration number. Try `Everline Foods`.
+2. **Status meanings in plain English.** Click the small **?** next to Status to see what "Amalgamated" or "Strike Off" means.
+3. **"Press /" hint** in the search box on laptops. The shortcut already existed, but nobody would have known.
+4. **Tidier layout.** The lines at the top no longer break badly, and "Status" lines up properly on phones.
+5. **Better for blind users.** Screen readers now say when a number has been copied.
+
+**I also found and fixed a real bug.** After publishing, the live page got stuck on "Loading…" in my browser. It had mixed the old page with the new code, which can happen to anyone who visits within about 10 minutes of an update. The page now repairs itself with one automatic reload, or shows a message and a button if that fails. This is a good "what went wrong and how we fixed it" story for your video.
+
+All 62 tests pass on GitHub, and the page fits the phone, tablet and laptop sizes I checked. The published chat doesn't include this round yet; I'll refresh it once, when you're done making changes.
+
+You have until tomorrow, 11:59 pm India time, so keep the evening free for the video.
+
+Open the page and try the two examples above. Which of these details would you keep, change or remove, and why?
+
+
+---
+
+## You (2026-12-29 07:30 UTC)
+
+> Keep them all
+
+
+---
+
+## Claude
+
+Good, they all stay. With the page settled, I'll bring the published chat up to date so everything on GitHub is ready to submit.
+
+**Tool call: `mcp__ccd_turn__update_plan`**
+
+````json
+{
+  "intro": "I'll refresh the published chat and do a last check of everything you need to submit.",
+  "items": [
+    {
+      "content": "Export this chat",
+      "status": "in_progress"
+    },
+    {
+      "content": "Convert it and check for private details",
+      "status": "pending"
+    },
+    {
+      "content": "Publish it and check all three links",
+      "status": "pending"
+    }
+  ],
+  "scope": "continuation"
+}
+````
+
+<details><summary>Output of <code>mcp__ccd_turn__update_plan</code></summary>
+
+````
+Plan shown (3 steps). If a plan the user agreed has steps left, end your answer on whether to go on with it.
+````
+
+</details>
+
+**Tool call: `Edit`**
+
+File: `/Users/chetanreddy/Desktop/TradeGrid/internship-tracker.md`
+
+[Left out: private notes from outside this project.]
+
+**Tool call: `mcp__ccd_session_mgmt__export_transcript`**
+
+````json
+{
+  "session_id": "self"
+}
+````
+
+<details><summary>Output of <code>Edit</code></summary>
+
+````
+[Left out: private notes from outside this project.]
+````
+
+</details>
 

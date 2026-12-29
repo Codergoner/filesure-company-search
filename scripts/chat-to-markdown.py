@@ -8,7 +8,8 @@ records in order and writes them out as they are: it does not summarise or
 reword anything.
 
   - Every message typed by the person: in full.
-  - Every reply from Claude: in full.
+  - Every reply from Claude that the session file holds: in full. Notes Claude
+    wrote while working are kept there only in a short form, and are marked.
   - Every tool call Claude made (files written, commands run, pages opened):
     the call in full, and its output up to OUTPUT_LIMIT characters.
 
@@ -33,8 +34,11 @@ PRIVATE_FOLDER = "/.claude/projects/"
 PRIVATE_FILE = "internship-tracker.md"
 PRIVATE_NOTE = "[Left out: private notes from outside this project.]"
 WITHHELD_NOTE = "[Left out: {}]"
-# Single commands that hold personal details, and why.
+# Single records that hold personal details, and why.
 WITHHELD = {
+    "toolu_01WYTi8GJi5HpqAXBCKoaFAM": "It is about my other job applications.",
+    "toolu_01XvYJzuk3ynAkPu3hU1mpLZ": "It is about my other job applications.",
+    "7afa125c-1fa4-4980-b934-69a9ec09e998": "It is about my other job applications.",
     "toolu_01PbQh7QvPoZS4Jib6B1YbyF": "It searched the export for my phone number, address and other personal details, so it spells them out.",
     "toolu_01CuaL3gchtiY2Ruvow5aw4z": "It searched the export for my phone number, address and other personal details, so it spells them out.",
     "toolu_01AXYzHSqNmYmBAFQJZc62oy": "It edits my private notes, so it quotes them.",
@@ -141,7 +145,7 @@ def convert(source, private_texts):
     out = []
     calls = {}  # tool call id -> the call, so each output can be matched to it
     last_speaker = None
-    counts = {"you": 0, "claude": 0, "tools": 0}
+    counts = {"you": 0, "claude": 0, "notes": 0, "tools": 0}
     typed_messages = []
 
     def speaker(name):
@@ -179,6 +183,12 @@ def convert(source, private_texts):
                     speaker("Claude")
                     out.append(block["text"].strip() + "\n")
                     counts["claude"] += 1
+                elif block.get("type") == "thinking" and block.get("thinking", "").strip():
+                    speaker("Claude")
+                    reason = WITHHELD.get(record.get("uuid"))
+                    note = WITHHELD_NOTE.format(reason) if reason else block["thinking"].strip()
+                    out.append(f"*Progress note:* {note}\n")
+                    counts["notes"] += 1
                 elif block.get("type") == "tool_use":
                     speaker("Claude")
                     calls[block.get("id")] = block
@@ -251,6 +261,7 @@ def main():
         "by [`scripts/chat-to-markdown.py`](../scripts/chat-to-markdown.py). Nothing is summarised or reworded.\n\n"
         f"- Messages typed by me: **{counts['you']}**, each under a `You` heading, in full.\n"
         f"- Replies from Claude: **{counts['claude']}**, in full.\n"
+        f"- Progress notes from Claude while it worked: **{counts['notes']}**. The session file keeps only a short form of these.\n"
         f"- Tool calls Claude made (files written, commands run, pages checked): **{counts['tools']}**, each in full, "
         f"with up to {OUTPUT_LIMIT:,} characters of its output folded underneath.\n\n"
         "Left out, each with a note in its place: what was read from or written to my private notes outside this "
