@@ -610,4 +610,4 @@ async function start() {
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) dom.query.focus({ preventScroll: true });
 }
 
-start();
+await start(); // boot.js catches it if this fails

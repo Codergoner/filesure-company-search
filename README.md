@@ -62,7 +62,8 @@ src/app.js      render…()       groups → the page
 | File | What it is for |
 | --- | --- |
 | `index.html`, `styles.css` | The page and how it looks |
-| `src/app.js` | The only file that touches the page. Keeps what was typed and which filters are on, calls `search()` on every change, draws the result, keeps the address bar in step |
+| `src/boot.js` | Starts the page. If the browser has mixed files from before and after an update, it fetches fresh copies once, and says so if that does not help |
+| `src/app.js` | Runs the page. Keeps what was typed and which filters are on, calls `search()` on every change, draws the result, keeps the address bar in step |
 | `src/search.js` | The search engine. Knows nothing about the page, so it runs in tests as it is |
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
@@ -136,6 +137,7 @@ These came out of the checks above, not out of reading the code.
 | `bluepeak trading west bengal` listed the Kerala company first; the right state was first for only 88 of 281 such searches | Searching every shared name together with its state | A typed state or status is recognised and ranked first |
 | `Reliance Foods` was announced as "49 companies partly match" | Searching for well-known names that are not in the list | "No company matches" comes first, similar companies below |
 | A name typed without spaces and with one typo had the right company in the top five only 18% of the time, and a full name without spaces only 31% even when spelt right | Misspelling every name after taking its spaces out | The step that cut a word in two now cuts it into any number of known words and allows for typos: 100% for both |
+| Just after an update, the page could stay on "Loading…" for ever: the browser had kept the old page for its 10 minutes and paired it with new code | Checking the live page after publishing, and reading the browser console when it did not load | A small starter file notices, fetches fresh copies once, and shows a message if that fails |
 | This README said every rule had a test. Most did not | Breaking the rules one at a time and seeing which breaks no test noticed | A test for each of them |
 
 ## Decisions
