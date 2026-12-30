@@ -2,8 +2,13 @@
 // matches out, so it can be tested with plain Node (see tests/).
 //
 //   rows ──buildIndex──▶ index ──search(query, filters)──▶ matches + counts + hints
+//
+// The rules for what matches are all in this file. lookup.js only shortens the
+// list of words and companies those rules are run on, so that a search costs
+// about as much as its results, not as much as the whole list.
 
 import { tokenize, fold, soundKey, editDistance, findApprox, FILLER_WORDS } from './text.js';
+import { buildLookup } from './lookup.js';
 
 export const MAX_QUERY_LENGTH = 120;
 const MAX_WORDS = 10;
@@ -43,8 +48,13 @@ const clean = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
 /* ------------------------------------------------------------------ index */
 
-/** Prepare the rows once, so every keystroke only does cheap lookups. */
-export function buildIndex(rows) {
+/**
+ * Prepare the rows once, so every keystroke only does cheap lookups.
+ * `indexed: false` leaves the lookup tables out, and every search then walks the
+ * whole list. That is slower and gives the same results: it is there for the
+ * tests, which compare the two.
+ */
+export function buildIndex(rows, { indexed = true } = {}) {
   const companies = [];
   for (const row of rows) {
     const cin = clean(row.company_number).replace(/\s/g, '').toUpperCase();
@@ -87,10 +97,12 @@ export function buildIndex(rows) {
       }
     }
   }
+  let longestWord = -Infinity;
   for (const [norm, entry] of words) {
     // Rare words tell companies apart; "Limited" is in every name and tells us nothing.
     entry.weight = Math.log(1 + companies.length / entry.count);
     if (!entry.display) entry.display = norm[0].toUpperCase() + norm.slice(1);
+    if (norm.length > longestWord) longestWord = norm.length;
   }
 
   const nameCounts = new Map();
@@ -112,6 +124,9 @@ export function buildIndex(rows) {
     states: [...stateCounts.keys()].sort((a, b) => a.localeCompare(b)),
     statuses: [...statusCounts.keys()].sort((a, b) => statusCounts.get(b) - statusCounts.get(a) || a.localeCompare(b)),
     size: companies.length,
+    longestWord,
+    lookup: indexed ? buildLookup(companies, words) : null,
+    alphabetical: null, // every company A to Z, worked out the first time it is asked for
   };
 }
 
@@ -133,10 +148,11 @@ function maxTypos(length) {
  * start of a known word may also be a misspelling of another: "indra" is the
  * start of "Indrayani" but may be a slip for "Infra".
  */
-function findCandidates(word, words, loose = false) {
+function findCandidates(word, index, loose = false) {
+  const { words, lookup } = index;
   const direct = new Map();
   let exact = false;
-  for (const known of words.keys()) {
+  for (const known of lookup ? lookup.startingWith(word) : words.keys()) {
     if (known === word) {
       direct.set(known, { quality: 1, kind: 'exact' });
       exact = true;
@@ -150,7 +166,7 @@ function findCandidates(word, words, loose = false) {
   const unfinished = new Map();
   const allowed = maxTypos(word.length);
   const sound = soundKey(word);
-  for (const [known, info] of words) {
+  for (const [known, info] of lookup ? lookup.near(word, allowed, sound) : words) {
     if (direct.has(known)) continue;
     let quality = 0;
     if (allowed) {
@@ -176,13 +192,24 @@ function findCandidates(word, words, loose = false) {
   return direct.size ? new Map([...direct, ...guesses]) : guesses;
 }
 
-const startsAnyWord = (prefix, words) => {
-  for (const known of words.keys()) if (known.startsWith(prefix)) return true;
+const startsAnyWord = (prefix, index) => {
+  if (index.lookup) return index.lookup.startsAny(prefix);
+  for (const known of index.words.keys()) if (known.startsWith(prefix)) return true;
   return false;
 };
 
+/** Is this the start of a known word, or within one typo of one? */
+function nearlyAnyWord(text, index) {
+  if (index.lookup) return index.lookup.startsAny(text) || index.lookup.fewestTypos(text, 1) <= 1;
+  for (const known of index.words.keys()) {
+    if (known.startsWith(text) || editDistance(text, known, 1) <= 1) return true;
+  }
+  return false;
+}
+
 /** "blue peak" → "bluepeak": glue two typed words when together they make a known one. */
-function joinSplitWords(tokens, words) {
+function joinSplitWords(tokens, index) {
+  const { words } = index;
   const out = [];
   for (let i = 0; i < tokens.length; i++) {
     const a = tokens[i];
@@ -192,14 +219,7 @@ function joinSplitWords(tokens, words) {
       const knownA = words.has(a.norm);
       const knownB = words.has(b.norm);
       let glue = !(knownA && knownB) && words.has(joined);
-      if (!glue && !knownA && !knownB && joined.length >= 6) {
-        for (const known of words.keys()) {
-          if (known.startsWith(joined) || editDistance(joined, known, 1) <= 1) {
-            glue = true;
-            break;
-          }
-        }
-      }
+      if (!glue && !knownA && !knownB && joined.length >= 6) glue = nearlyAnyWord(joined, index);
       if (glue) {
         out.push({ norm: joined, typed: `${a.typed} ${b.typed}`, respelt: true });
         i++;
@@ -213,11 +233,10 @@ function joinSplitWords(tokens, words) {
 
 /** Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd". */
 function splitJoinedWords(tokens, index) {
-  const { words } = index;
   return tokens.flatMap((token) => {
     const word = token.norm;
-    if (isNumberWord(index, word) || word.length < 6 || startsAnyWord(word, words)) return token;
-    const cut = cutIntoKnownWords(word, words);
+    if (isNumberWord(index, word) || word.length < 6 || startsAnyWord(word, index)) return token;
+    const cut = cutIntoKnownWords(word, index);
     if (!cut) return token;
     const typed = token.typed.length === word.length ? token.typed : word;
     return cut.map(([start, end]) => ({ norm: tokenize(word.slice(start, end))[0].norm, typed: typed.slice(start, end) }));
@@ -231,8 +250,8 @@ function splitJoinedWords(tokens, index) {
  * reading with fewer words wins, so a misspelt word is not torn in two.
  * Returns [[start, end], ...], or null if it is one word or takes too many typos.
  */
-function cutIntoKnownWords(word, words) {
-  const longest = Math.max(...[...words.keys()].map((known) => known.length));
+function cutIntoKnownWords(word, index) {
+  const longest = index.longestWord;
   const best = new Array(word.length + 1).fill(null);
   best[0] = { typos: 0, pieces: [] };
   for (let start = 0; start < word.length; start++) {
@@ -240,8 +259,8 @@ function cutIntoKnownWords(word, words) {
     for (let end = start + 2; end <= Math.min(word.length, start + longest + 2); end++) {
       const piece = word.slice(start, end);
       // The last word may be unfinished: "bluepeaktr". Next to a typo, a letter or two is too little to go on.
-      const unfinished = end === word.length && startsAnyWord(piece, words) && (best[start].typos === 0 || piece.length >= 4);
-      const typos = best[start].typos + (unfinished ? 0 : typosInPiece(piece, words));
+      const unfinished = end === word.length && startsAnyWord(piece, index) && (best[start].typos === 0 || piece.length >= 4);
+      const typos = best[start].typos + (unfinished ? 0 : typosInPiece(piece, index));
       const pieces = best[start].pieces.length + 1;
       const other = best[end];
       if (typos > MAX_JOINED_TYPOS) continue;
@@ -254,9 +273,11 @@ function cutIntoKnownWords(word, words) {
 }
 
 /** How far is this piece from the nearest known word? Infinity if nothing is near. */
-function typosInPiece(piece, words) {
+function typosInPiece(piece, index) {
+  const { words, lookup } = index;
   if (words.has(tokenize(piece)[0].norm)) return 0; // also "pvt" and "ltd"
   const allowed = maxTypos(piece.length);
+  if (allowed && lookup) return lookup.fewestTypos(piece, allowed);
   let fewest = Infinity;
   if (allowed) {
     for (const known of words.keys()) {
@@ -280,6 +301,7 @@ function isNumberWord(index, word) {
   const digits = word.replace(/\D/g, '').length;
   if (digits * 2 >= word.length) return true;
   const upper = word.toUpperCase();
+  if (index.lookup) return index.lookup.anyNumberContains(upper);
   return index.companies.some((company) => company.cin.includes(upper));
 }
 
@@ -291,11 +313,11 @@ function parseQuery(index, text, loose = false) {
     .slice(0, MAX_WORDS)
     .map((token) => ({ norm: token.norm, typed: withoutPrefix.slice(token.start, token.end) }));
 
-  let tokens = joinSplitWords(rawTokens, index.words);
+  let tokens = joinSplitWords(rawTokens, index);
   tokens = splitJoinedWords(tokens, index);
 
   // "The Bluepeak Trading Co." is a search for Bluepeak Trading.
-  const meaningful = tokens.filter((token) => !NOISE_WORDS.has(token.norm) || startsAnyWord(token.norm, index.words));
+  const meaningful = tokens.filter((token) => !NOISE_WORDS.has(token.norm) || startsAnyWord(token.norm, index));
   if (meaningful.length) tokens = meaningful;
 
   const seen = new Set();
@@ -307,7 +329,7 @@ function parseQuery(index, text, loose = false) {
       words.push({ ...token, number: true, upper: token.norm.toUpperCase(), weight: NUMBER_WORD_WEIGHT });
       continue;
     }
-    const candidates = findCandidates(token.norm, index.words, loose);
+    const candidates = findCandidates(token.norm, index, loose);
     let weight = UNKNOWN_WORD_WEIGHT;
     let best = 0;
     for (const [known, candidate] of candidates) {
@@ -404,8 +426,10 @@ function matchNumber(index, squashed) {
   const exact = new Map();
   const near = new Map();
   if (squashed.length < MIN_NUMBER_LENGTH || !hasDigit(squashed)) return { exact, near };
+  const { lookup, companies } = index;
+  const only = (ids) => ids.map((id) => companies[id]);
 
-  for (const company of index.companies) {
+  for (const company of lookup ? only(lookup.numbersContaining(squashed)) : companies) {
     const at = company.cin.indexOf(squashed);
     if (at < 0) continue;
     const share = squashed.length / company.cin.length;
@@ -414,7 +438,7 @@ function matchNumber(index, squashed) {
   }
   if (!exact.size && squashed.length >= 6) {
     const allowed = squashed.length >= 15 ? 2 : 1;
-    for (const company of index.companies) {
+    for (const company of lookup ? only(lookup.numbersNear(squashed, allowed)) : companies) {
       const found = findApprox(squashed, company.cin, allowed);
       if (found) near.set(company.id, { score: 0.6 - 0.1 * found.distance, range: [found.start, found.end] });
     }
@@ -430,12 +454,16 @@ function rank(index, parsed) {
   const required = words.map((word, i) => (word.optional ? -1 : i)).filter((i) => i >= 0);
   const hasAll = (hits) => required.every((i) => hits.has(i));
 
-  const within = new Map(); // every word fits one name
-  const across = []; // every word fits, but only over current + former name together
-  const partial = []; // some words fit
+  let within = new Map(); // every word fits one name
+  let across = []; // every word fits, but only over current + former name together
+  let partial = []; // some words fit
 
-  if (words.length) {
-    for (const company of index.companies) {
+  /** Sort these companies into the three kinds of fit above. */
+  const weigh = (companies) => {
+    within = new Map();
+    across = [];
+    partial = [];
+    for (const company of companies) {
       const current = fit(words, company.nameTokens, company.cin);
       const former = company.formerTokens.length ? fit(words, company.formerTokens, company.cin) : null;
 
@@ -495,7 +523,11 @@ function rank(index, parsed) {
         partial.push(match);
       }
     }
-  }
+  };
+
+  // With the lookup tables, only the companies that have the rarest required
+  // word are weighed: no other company can fit every word.
+  if (words.length) weigh(index.lookup ? holdersOfRarest(index, words, required) : index.companies);
 
   const numbers = matchNumber(index, squashed);
   for (const [id, hit] of numbers.exact) {
@@ -524,6 +556,9 @@ function rank(index, parsed) {
     }));
     return { mode: 'near-number', matches };
   }
+  // No company fits every word. Which ones fit some of them is a wider question,
+  // so with the lookup tables it is only asked now that it is needed.
+  if (words.length && index.lookup) weigh(holdersOfAny(index, words));
   if (partial.length) {
     // Keep only the companies that fit about as many of the words as the best one does.
     const best = Math.max(...partial.map((match) => match.score));
@@ -532,6 +567,43 @@ function rank(index, parsed) {
     return { mode: 'partial', matches };
   }
   return { mode: 'none', matches: [] };
+}
+
+/** The companies a typed word could hit at all: ids, or how many at most. */
+function holdersOf(index, word, countOnly) {
+  const { lookup } = index;
+  if (!word.number) {
+    const known = [...word.candidates.keys()];
+    return countOnly ? lookup.countWith(known) : lookup.companiesWith(known);
+  }
+  // A number can be a word of the name ("3M India") or a piece of the company number.
+  const inNumber = word.upper.length >= MIN_NUMBER_LENGTH;
+  if (countOnly) return lookup.countWith([word.norm]) + (inNumber ? lookup.countNumbersContaining(word.upper) : 0);
+  return lookup.merge([lookup.companiesWith([word.norm]), inNumber ? lookup.numbersContaining(word.upper) : []]);
+}
+
+/** Every company that fits all the required words has the rarest of them. */
+function holdersOfRarest(index, words, required) {
+  if (!required.length) return index.companies;
+  let rarest = null;
+  let fewest = Infinity;
+  for (const i of required) {
+    const count = holdersOf(index, words[i], true);
+    if (count < fewest) {
+      fewest = count;
+      rarest = words[i];
+    }
+  }
+  return holdersOf(index, rarest, false).map((id) => index.companies[id]);
+}
+
+/** Every company that fits some of the words in a way that tells it apart. */
+function holdersOfAny(index, words) {
+  const lists = words.map((word) => {
+    if (word.number) return holdersOf(index, word, false);
+    return index.lookup.companiesWith([...word.candidates.keys()].filter((known) => !FILLER_WORDS.has(known)));
+  });
+  return index.lookup.merge(lists).map((id) => index.companies[id]);
 }
 
 const statusRank = (status) => (status === 'Active' ? 0 : 1);
@@ -675,7 +747,7 @@ function findSuggestions(index, text, unmatched) {
     const word = fold(typed).replace(/[^a-z0-9]/g, '');
     if (word.length < 3 || hasDigit(word)) continue;
     const allowed = word.length <= 5 ? 2 : 3;
-    for (const [known, info] of index.words) {
+    for (const [known, info] of index.lookup ? index.lookup.within(word, allowed) : index.words) {
       if (FILLER_WORDS.has(known)) continue;
       const distance = editDistance(word, known, allowed);
       if (distance <= allowed) found.push({ word: info.display, typed, distance });
@@ -687,8 +759,9 @@ function findSuggestions(index, text, unmatched) {
     const query = text.replace(typed, word);
     if (read(index, query).mode === 'match') queries.add(query);
     else if (unmatched.length > 1) queries.add(word); // the other words fit nothing either
+    if (queries.size === 3) break;
   }
-  return [...queries].slice(0, 3);
+  return [...queries];
 }
 
 /* ----------------------------------------------------------------- search */
@@ -700,10 +773,9 @@ function read(index, text) {
   // the full list rather than flashing "no company matches" mid-typing.
   const tooShort = parsed.words.length > 0 && parsed.words.every((word) => word.number && word.upper.length < MIN_NUMBER_LENGTH);
   if (tooShort || (!parsed.words.length && !parsed.squashed)) {
-    const ranked = index.companies
-      .map((company) => ({ company, score: 0, via: 'name', nameRanges: [], formerRanges: [], cinRange: null }))
-      .sort(byName);
-    return { mode: 'browse', parsed, ranked, tooShort, unmatched: [] };
+    const asMatch = (company) => ({ company, score: 0, via: 'name', nameRanges: [], formerRanges: [], cinRange: null });
+    index.alphabetical ??= index.companies.map(asMatch).sort(byName).map((match) => match.company);
+    return { mode: 'browse', parsed, ranked: index.alphabetical.map(asMatch), tooShort, unmatched: [] };
   }
 
   let { mode, matches: ranked } = rank(index, parsed);

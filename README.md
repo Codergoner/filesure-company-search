@@ -63,6 +63,7 @@ data/companies.csv
 src/csv.js      parseCsv()      text  → rows
         ▼
 src/search.js   buildIndex()    rows  → index (words, how rare each is, how it sounds, shared names)
+src/lookup.js   buildLookup()         + lookup tables (which words and companies are worth checking)
         ▼
 src/search.js   search()        index + what was typed + filters → ranked matches, counts, hints
         ▼
@@ -78,11 +79,13 @@ src/app.js      render…()       ranked companies → the page
 | `src/app.js` | Runs the page. Keeps what was typed and which filters are on, calls `search()` on every change, draws the result, keeps the address bar in step |
 | `src/icons.js` | Industry badges and interface icons |
 | `src/search.js` | The search engine. Knows nothing about the page, so it runs in tests as it is |
+| `src/lookup.js` | Lookup tables, so a search checks only the words and companies that could match instead of the whole list. They never decide what matches: see "How it scales" |
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
 | `src/format.js` | How values are shown: dates, rupees in lakh and crore, what a status or a company number means |
-| `tests/` | 64 tests, most of them against the real list |
+| `tests/` | 68 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
+| `scripts/scale-check.js` | Makes up a list of any size (10,000, a million) and times the searches a person would type |
 
 ## How a search is read
 
@@ -100,9 +103,44 @@ src/app.js      render…()       ranked companies → the page
 
 Typo tolerance only starts when a word is not found as typed. A correctly spelt search never drags in look-alikes.
 
+## How it scales
+
+The page ships 600 companies, but a search no longer walks the list. `buildIndex()` also builds lookup tables (`src/lookup.js`), and each step of a search asks a table instead of checking everything:
+
+| Table | The question it answers |
+| --- | --- |
+| Word tree | Which known words are within one or two typos of this one? Every word is stored letter by letter, and a branch is dropped as soon as it is too far off, so most words are never looked at |
+| Sorted words | Which known words start with this? (binary search) |
+| Sound tree | Which words sound the same, or nearly? |
+| Word → companies | Which companies have this word in their name or former name? Only the companies with the rarest word typed are weighed |
+| Number pieces | Which company numbers contain this run of characters? Every three characters in a row of every number are listed. For a number with a wrong character, the number is cut into parts: one part must still be right |
+
+**The tables never decide what matches.** Each one returns a shortlist that always contains every right answer, and the same rules as before are run on the shortlist. With the tables switched off (`buildIndex(rows, { indexed: false })`) every search gives the same result, only slower. That is checked three ways: three tests run thousands of searches both ways, on the real list and on a made-up list of 3,000 companies, and compare the results in every detail; 31,734 recorded searches came out identical before and after the change; and the tables were broken on purpose in 13 ways, of which the tests catch all 9 that change a result (the other 4 only make a search slower).
+
+`node --expose-gc scripts/scale-check.js` makes up lists of any size, with one new brand for every ten companies so the vocabulary grows too, and times the searches a person would type. Typical time per search, in milliseconds, on a laptop:
+
+| Search | 600 | 100,000 before | 100,000 now | 1,000,000 without tables | 1,000,000 now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full name | 0.03 | 38 | 0.03 | 482 | 0.06 |
+| One word misspelt | 0.08 | 32 | 0.7 | 399 | 2.3 |
+| Name typed without spaces | 0.24 | 63 | 4.2 | 1,016 | 14 |
+| Old name | 0.03 | 38 | 0.02 | not timed | 0.03 |
+| Company number | 0.01 | 15 | 0.03 | 232 | 0.2 |
+| Part of a number | 0.01 | 18 | 0.09 | 255 | 1.1 |
+| Number with one wrong digit | 0.03 | 600 | 1.2 | 6,459 | 14 |
+| Nothing matches | 0.19 | 76 | 2.6 | 856 | 8.3 |
+
+Building the index takes 0.25 seconds and about 100 MB for 100,000 companies, and 3 seconds and about 1 GB for a million.
+
+What this does not fix:
+
+- **A search that matches nearly everything costs as much as everything.** `limited` on 100,000 companies takes 180 ms, because all 100,000 results are built and sorted. A real service would return the first page and a count.
+- **A million companies do not belong in a browser tab.** The 1 GB index is a server's job. `search.js` and `lookup.js` have no page code in them, so the same two files run on a server as they are; the page would then ask it for each search instead of searching locally. That server is not built here: this page has 600 companies and is faster without one.
+- **The made-up lists follow this list's naming pattern.** A real register has messier names, so these timings are a floor, not a promise.
+
 ## How it was checked
 
-**Tests.** `node --test` runs 64 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
+**Tests.** `node --test` runs 68 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
 
 **Do the tests notice a broken rule?** 42 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 42 are now caught.
 
@@ -124,7 +162,7 @@ Typo tolerance only starts when a word is not found as typed. A correctly spelt 
 
 Some of these numbers look low and are meant to be. Without the legal words, `Bluepeak Trading` is the honest start of several registered names, so the one the check had in mind is first only some of the time, but it is in the top 3. And 53 of the 90 former names are also some other company's *current* name (`Pvt Ltd` read as `Private Limited`); the page lists the current holder first and the renamed company just after it.
 
-A search takes under 1 millisecond, so it runs on every keystroke with no delay.
+A search of the 600 takes about 0.04 milliseconds on average, so it runs on every keystroke with no delay.
 
 **False matches.** Guessing at joined words must not turn unknown names into matches. Of 18,000 English words, joined pairs of words, and words joined to a trade (`menthoneagro`), 10 were read as a match, against 9 before joined words with typos were understood. Allowing three typos instead of two would have found a few more names, but let in more of these.
 
@@ -152,13 +190,14 @@ These came out of the checks above, not out of reading the code.
 | A name typed without spaces and with one typo had the right company in the top five only 18% of the time, and a full name without spaces only 31% even when spelt right | Misspelling every name after taking its spaces out | The step that cut a word in two now cuts it into any number of known words and allows for typos: 100% for both |
 | Just after an update, the page could stay on "Loading…" for ever: the browser had kept the old page for its 10 minutes and paired it with new code | Checking the live page after publishing, and reading the browser console when it did not load | A small starter file notices, fetches fresh copies once, and shows a message if that fails |
 | `CIN: U26441RJ1988PLC100137`, pasted with its label, was announced as "no company matches", with the right company listed underneath as merely similar. `Aar0han Logistics` (a zero for the o) went the same way, because any word with a digit was taken for a piece of a company number | A last check of the page against the brief, one requirement at a time, typing what a person would paste | The label is dropped before the number is read. A word that is mostly letters and appears in no company number is read as a misspelt word |
+| The first tests comparing a search with and without the lookup tables passed even when same-sounding words were left out of a shortlist | Breaking the tables on purpose, one way at a time | A search that matches by sound alone (`aaghrro` for Agro) was added to those tests |
 | This README said every rule had a test. Most did not | Breaking the rules one at a time and seeing which breaks no test noticed | A test for each of them |
 
 ## Decisions
 
 - **No framework, no build.** 600 rows and one page do not need React or a bundler. Plain modules load directly, the repository is the site, and anyone can read the whole thing in one sitting.
-- **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. This is the part that would change for the real register: with millions of companies the same reading and ranking rules would run on a server behind a proper index (trigram or a search engine), and the browser would only draw the results.
-- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 990 lines, with comments.
+- **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. The engine itself is built for a far bigger list (see "How it scales": about 2 ms for a misspelt name among a million companies), so what would change for the real register is where it runs: the same reading and ranking rules on a server, with the browser only drawing the results.
+- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine, its lookup tables and its word helpers are about 1,340 lines, with comments.
 - **One row per CIN.** A separate row keeps each bookmark and copy action next to the correct company. The comparison hint highlights differences between namesakes.
 - **Browser storage.** Saved companies stay on the current device. There are no accounts or cloud synchronisation.
 
@@ -176,6 +215,10 @@ node --test
 
 ```bash
 node scripts/typo-check.js
+```
+
+```bash
+node --expose-gc scripts/scale-check.js 10000 100000
 ```
 
 Needs Node 20 or newer for the tests. The page itself needs nothing installed.

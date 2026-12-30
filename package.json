@@ -6,6 +6,7 @@
   "scripts": {
     "start": "python3 -m http.server 4173",
     "test": "node --test",
-    "typo-check": "node scripts/typo-check.js"
+    "typo-check": "node scripts/typo-check.js",
+    "scale-check": "node --expose-gc scripts/scale-check.js"
   }
 }
