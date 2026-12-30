@@ -3,6 +3,10 @@
 
     python3 scripts/chat-to-markdown.py transcript.jsonl ai-chats/claude-code-session.md [private file ...]
 
+A later session gets its own file, with its own heading and first sentence:
+
+    python3 scripts/chat-to-markdown.py --title="..." --about="..." transcript.jsonl ai-chats/other.md [private file ...]
+
 Claude Code saves a session as one JSON record per line. This script walks the
 records in order and writes them out as they are: it does not summarise or
 reword anything.
@@ -42,7 +46,13 @@ WITHHELD = {
     "toolu_01PbQh7QvPoZS4Jib6B1YbyF": "It searched the export for my phone number, address and other personal details, so it spells them out.",
     "toolu_01CuaL3gchtiY2Ruvow5aw4z": "It searched the export for my phone number, address and other personal details, so it spells them out.",
     "toolu_01AXYzHSqNmYmBAFQJZc62oy": "It edits my private notes, so it quotes them.",
+    # The second session (the check against the brief).
+    "toolu_012XEraQ8kqhiXMnEz6RMoq9": "It searched my other chats, and the result quotes one about my other job applications.",
+    "toolu_01VXm6aQVhfCT8dqb9Sxba1J": "It lists my other chats, which are about other things.",
+    "toolu_01AcnmWxWp1gEd2FzY5MMRnT": "It lists what I typed in my other chats, which are about other things.",
 }
+TITLE = "Claude Code session: building the company search"
+ABOUT = "This is the whole conversation in which this project was built"
 FENCE = "````"
 
 
@@ -247,17 +257,19 @@ def convert(source, private_texts):
 
 
 def main():
-    if len(sys.argv) < 3:
+    options = dict(arg[2:].split("=", 1) for arg in sys.argv[1:] if arg.startswith("--") and "=" in arg)
+    names = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+    if len(names) < 2:
         sys.exit(__doc__)
-    source, target = Path(sys.argv[1]), Path(sys.argv[2])
-    private_texts = [Path(name).read_text(encoding="utf-8") for name in sys.argv[3:]]
+    source, target = Path(names[0]), Path(names[1])
+    private_texts = [Path(name).read_text(encoding="utf-8") for name in names[2:]]
     body, counts, typed_messages = convert(source, private_texts)
     leaked = sum(detail in body for detail in personal_details(private_texts))
     if leaked:
         sys.exit(f"Not written: {leaked} personal detail(s) from the private files are in the result.")
     header = (
-        "# Claude Code session: building the company search\n\n"
-        "This is the whole conversation in which this project was built, exported from Claude Code's own session file "
+        f"# {options.get('title', TITLE)}\n\n"
+        f"{options.get('about', ABOUT)}, exported from Claude Code's own session file "
         "by [`scripts/chat-to-markdown.py`](../scripts/chat-to-markdown.py). Nothing is summarised or reworded.\n\n"
         f"- Messages typed by me: **{counts['you']}**, each under a `You` heading, in full.\n"
         f"- Replies from Claude: **{counts['claude']}**, in full.\n"
