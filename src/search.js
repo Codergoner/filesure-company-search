@@ -118,17 +118,36 @@ export function buildIndex(rows, { indexed = true } = {}) {
     if (company.status) statusCounts.set(company.status, (statusCounts.get(company.status) ?? 0) + 1);
   }
 
+  const states = [...stateCounts.keys()].sort((a, b) => a.localeCompare(b));
+  const statuses = [...statusCounts.keys()].sort((a, b) => statusCounts.get(b) - statusCounts.get(a) || a.localeCompare(b));
+  // Each company's state and status as a place in those lists (-1: it has none), so they can be counted cheaply.
+  const stateAt = new Map(states.map((value, at) => [value, at]));
+  const statusAt = new Map(statuses.map((value, at) => [value, at]));
+  for (const company of companies) {
+    company.stateAt = stateAt.get(company.state) ?? -1;
+    company.statusAt = statusAt.get(company.status) ?? -1;
+  }
+  // Every company A to Z, and each one's place in that order. Companies that tie share a place.
+  const alphabetical = [...companies].sort(byCompany);
+  const alphabetPlace = new Int32Array(companies.length);
+  for (let i = 1, place = 0; i < alphabetical.length; i++) {
+    if (byCompany(alphabetical[i - 1], alphabetical[i]) !== 0) place++;
+    alphabetPlace[alphabetical[i].id] = place;
+  }
+
   return {
     companies,
     words,
     nameCounts,
     stateCodes,
-    states: [...stateCounts.keys()].sort((a, b) => a.localeCompare(b)),
-    statuses: [...statusCounts.keys()].sort((a, b) => statusCounts.get(b) - statusCounts.get(a) || a.localeCompare(b)),
+    states,
+    statuses,
     size: companies.length,
     longestWord,
     lookup: indexed ? buildLookup(companies, words) : null,
-    alphabetical: null, // every company A to Z, worked out the first time it is asked for
+    alphabetical,
+    alphabetPlace,
+    places: {}, // other orders a page can be asked for in, worked out when first asked for
   };
 }
 
@@ -357,56 +376,113 @@ function parseQuery(index, text, loose = false) {
 
 /* ---------------------------------------------------------------- scoring */
 
-/** How well do the typed words fit one name (plus the company number)? */
-function fit(words, tokens, cin) {
-  const hits = new Map(); // word index → { quality, tokenIndex, kind }
-  const used = new Set();
-  let weight = 0;
-  let cinRange = null;
+// Where a typed word landed: on no word of the name, or in the company number.
+const NO_HIT = -2;
+const IN_NUMBER = -1;
 
-  words.forEach((word, wordIndex) => {
+/**
+ * A sheet to write one fit on. A broad search fits hundreds of thousands of
+ * names, so the sheets are reused rather than made new for each one.
+ */
+const newSheet = () => ({ token: [], quality: [], kind: [], used: new Uint8Array(16), weight: 0, cinAt: -1, cinEnd: -1, whole: false, extra: 0, legalLeft: 0 });
+const SHEET = newSheet();
+const CURRENT_SHEET = newSheet();
+const FORMER_SHEET = newSheet();
+
+/**
+ * How well do the typed words fit one name (plus the company number)?
+ * The answer is written on `sheet`: for each typed word, the word of the name it
+ * landed on (`token`), how well (`quality`) and how (`kind`).
+ */
+function fitOnto(sheet, words, tokens, cin) {
+  const count = tokens.length;
+  if (sheet.used.length < count) sheet.used = new Uint8Array(count * 2);
+  const used = sheet.used.fill(0, 0, count);
+  let weight = 0;
+  sheet.cinAt = -1;
+
+  for (let w = 0; w < words.length; w++) {
+    const word = words[w];
+    let at = NO_HIT;
+    let quality = 0;
+    let kind = '';
     if (word.number) {
       // A name can contain digits too ("3M India"), so look there first.
-      const tokenIndex = tokens.findIndex((token) => token.norm === word.norm);
-      if (tokenIndex >= 0) {
-        hits.set(wordIndex, { quality: 1, tokenIndex, kind: 'exact' });
-        used.add(tokenIndex);
-        weight += word.weight;
-        return;
+      for (let t = 0; t < count; t++) {
+        if (tokens[t].norm === word.norm) {
+          at = t;
+          break;
+        }
       }
-      // One or two digits appear in almost every company number: too little to go on.
-      const at = word.upper.length >= MIN_NUMBER_LENGTH ? cin.indexOf(word.upper) : -1;
       if (at >= 0) {
-        hits.set(wordIndex, { quality: 0.9, tokenIndex: -1, kind: 'number' });
-        cinRange = [at, at + word.upper.length];
-        weight += word.weight * 0.9;
+        quality = 1;
+        kind = 'exact';
+        used[at] = 1;
+        weight += word.weight;
+      } else {
+        // One or two digits appear in almost every company number: too little to go on.
+        const found = word.upper.length >= MIN_NUMBER_LENGTH ? cin.indexOf(word.upper) : -1;
+        if (found >= 0) {
+          at = IN_NUMBER;
+          quality = 0.9;
+          kind = 'number';
+          sheet.cinAt = found;
+          sheet.cinEnd = found + word.upper.length;
+          weight += word.weight * 0.9;
+        }
       }
-      return;
-    }
-    let best = null;
-    tokens.forEach((token, tokenIndex) => {
-      const candidate = word.candidates.get(token.norm);
-      if (candidate && (!best || candidate.quality > best.quality)) {
-        best = { quality: candidate.quality, kind: candidate.kind, tokenIndex };
+    } else {
+      for (let t = 0; t < count; t++) {
+        const candidate = word.candidates.get(tokens[t].norm);
+        if (candidate && (at < 0 || candidate.quality > quality)) {
+          at = t;
+          quality = candidate.quality;
+          kind = candidate.kind;
+        }
       }
-    });
-    if (best) {
-      hits.set(wordIndex, best);
-      used.add(best.tokenIndex);
-      weight += word.weight * best.quality;
+      if (at >= 0) {
+        used[at] = 1;
+        weight += word.weight * quality;
+      }
     }
-  });
+    sheet.token[w] = at;
+    sheet.quality[w] = quality;
+    sheet.kind[w] = kind;
+  }
 
   // Two tie-breakers: was the whole name typed, and how many telling words of the
   // name were not typed at all ("Bluepeak Trading" leaves none, "Bluepeak" leaves one).
-  const unused = tokens.filter((_, tokenIndex) => !used.has(tokenIndex));
-  const whole = tokens.length > 0 && unused.length === 0;
-  const extra = unused.filter((token) => !FILLER_WORDS.has(token.norm)).length;
+  let unused = 0;
+  let extra = 0;
+  for (let t = 0; t < count; t++) {
+    if (used[t]) continue;
+    unused++;
+    if (!FILLER_WORDS.has(tokens[t].norm)) extra++;
+  }
+  sheet.weight = weight;
+  sheet.whole = count > 0 && unused === 0;
+  sheet.extra = extra;
   // Once every telling word is typed, only legal words are left to differ on:
   // "Bluepeak Trading" should list the plain name before its India variant.
-  const legalLeft = extra === 0 ? unused.length : 0;
+  sheet.legalLeft = extra === 0 ? unused : 0;
+  return sheet;
+}
 
-  return { hits, weight, cinRange, whole, extra, legalLeft };
+/** The same fit as an object of its own, with the hits as a map: word index → { quality, tokenIndex, kind }. */
+function fit(words, tokens, cin) {
+  const sheet = fitOnto(SHEET, words, tokens, cin);
+  const hits = new Map();
+  for (let w = 0; w < words.length; w++) {
+    if (sheet.token[w] !== NO_HIT) hits.set(w, { quality: sheet.quality[w], tokenIndex: sheet.token[w], kind: sheet.kind[w] });
+  }
+  return {
+    hits,
+    weight: sheet.weight,
+    cinRange: sheet.cinAt >= 0 ? [sheet.cinAt, sheet.cinEnd] : null,
+    whole: sheet.whole,
+    extra: sheet.extra,
+    legalLeft: sheet.legalLeft,
+  };
 }
 
 /** Character ranges to highlight in a name, from the words that hit it. */
@@ -455,7 +531,7 @@ function matchNumber(index, squashed) {
   return { exact, near };
 }
 
-function rank(index, parsed) {
+function rank(index, parsed, lean = false) {
   const { words, squashed } = parsed;
   const total = words.reduce((sum, word) => sum + word.weight, 0) || 1;
   const onlyNumbers = words.length > 0 && words.every((word) => word.number);
@@ -467,6 +543,29 @@ function rank(index, parsed) {
   let across = []; // every word fits, but only over current + former name together
   let partial = []; // some words fit
 
+  /** The match for a company whose current or former name fits every word, or null. */
+  const fitsOneName = (company, current, former) => {
+    const currentScore = hasAll(current.hits) ? sideScore(current) : -1;
+    const formerScore = former && hasAll(former.hits) ? sideScore(former) : -1;
+    if (currentScore < 0 && formerScore < 0) return null;
+    // The current name wins a tie, unless only the former name was typed in full.
+    const useFormer = formerScore > currentScore || (formerScore === currentScore && former.whole && !current.whole);
+    const side = useFormer ? former : current;
+    return {
+      company,
+      score: Math.max(currentScore, formerScore),
+      via: onlyNumbers ? 'number' : useFormer ? 'former' : 'name',
+      whole: side.whole,
+      extra: side.extra,
+      legalLeft: side.legalLeft,
+      nameRanges: useFormer ? [] : rangesFor(current, company.nameTokens, words),
+      formerRanges: useFormer ? rangesFor(former, company.formerTokens, words) : [],
+      cinRange: side.cinRange,
+      hits: side.hits,
+      tokens: useFormer ? company.formerTokens : company.nameTokens,
+    };
+  };
+
   /** Sort these companies into the three kinds of fit above. */
   const weigh = (companies) => {
     within = new Map();
@@ -476,25 +575,9 @@ function rank(index, parsed) {
       const current = fit(words, company.nameTokens, company.cin);
       const former = company.formerTokens.length ? fit(words, company.formerTokens, company.cin) : null;
 
-      const currentScore = hasAll(current.hits) ? sideScore(current) : -1;
-      const formerScore = former && hasAll(former.hits) ? sideScore(former) : -1;
-      if (currentScore >= 0 || formerScore >= 0) {
-        // The current name wins a tie, unless only the former name was typed in full.
-        const useFormer = formerScore > currentScore || (formerScore === currentScore && former.whole && !current.whole);
-        const side = useFormer ? former : current;
-        within.set(company.id, {
-          company,
-          score: Math.max(currentScore, formerScore),
-          via: onlyNumbers ? 'number' : useFormer ? 'former' : 'name',
-          whole: side.whole,
-          extra: side.extra,
-          legalLeft: side.legalLeft,
-          nameRanges: useFormer ? [] : rangesFor(current, company.nameTokens, words),
-          formerRanges: useFormer ? rangesFor(former, company.formerTokens, words) : [],
-          cinRange: side.cinRange,
-          hits: side.hits,
-          tokens: useFormer ? company.formerTokens : company.nameTokens,
-        });
+      const fits = fitsOneName(company, current, former);
+      if (fits) {
+        within.set(company.id, fits);
         continue;
       }
 
@@ -536,9 +619,59 @@ function rank(index, parsed) {
 
   // With the lookup tables, only the companies that have the rarest required
   // word are weighed: no other company can fit every word.
-  if (words.length) weigh(index.lookup ? holdersOfRarest(index, words, required) : index.companies);
-
+  const candidates = !words.length ? [] : index.lookup ? holdersOfRarest(index, words, required) : index.companies;
   const numbers = matchNumber(index, squashed);
+
+  if (lean) {
+    // The same rules as weigh() and fitsOneName(), keeping only what ranking
+    // needs. The marked ranges and the rest are worked out later, by `detail`,
+    // and only for the few matches that are shown.
+    const fitsAll = (sheet) => {
+      for (const i of required) if (sheet.token[i] === NO_HIT) return false;
+      return true;
+    };
+    const matches = [];
+    for (const company of candidates) {
+      const current = fitOnto(CURRENT_SHEET, words, company.nameTokens, company.cin);
+      const former = company.formerTokens.length ? fitOnto(FORMER_SHEET, words, company.formerTokens, company.cin) : null;
+      const currentScore = fitsAll(current) ? current.weight / total : -1;
+      const formerScore = former && fitsAll(former) ? former.weight / total : -1;
+      if (currentScore < 0 && formerScore < 0) continue;
+      const useFormer = formerScore > currentScore || (formerScore === currentScore && former.whole && !current.whole);
+      const side = useFormer ? former : current;
+      matches.push({
+        company,
+        score: Math.max(currentScore, formerScore),
+        via: onlyNumbers ? 'number' : useFormer ? 'former' : 'name',
+        whole: side.whole,
+        extra: side.extra,
+        legalLeft: side.legalLeft,
+        number: null,
+      });
+    }
+    if (numbers.exact.size) {
+      const placeOf = new Map(matches.map((match, place) => [match.company.id, place]));
+      for (const [id, hit] of numbers.exact) {
+        const place = placeOf.get(id);
+        if (place !== undefined && matches[place].score >= hit.score) continue;
+        const match = { company: index.companies[id], score: hit.score, via: 'number', whole: false, extra: 0, legalLeft: 0, number: hit };
+        if (place === undefined) matches.push(match);
+        else matches[place] = match;
+      }
+    }
+    if (matches.length) {
+      const detail = (match) => {
+        const { company, number } = match;
+        if (number) return { company, score: number.score, via: 'number', nameRanges: [], formerRanges: [], cinRange: number.range };
+        const former = company.formerTokens.length ? fit(words, company.formerTokens, company.cin) : null;
+        return fitsOneName(company, fit(words, company.nameTokens, company.cin), former);
+      };
+      return { mode: 'match', matches, detail };
+    }
+    // Nothing fits every word. What fits some of them is worked out the full way, below.
+  }
+
+  if (words.length) weigh(candidates);
   for (const [id, hit] of numbers.exact) {
     const existing = within.get(id);
     if (existing && existing.score >= hit.score) continue;
@@ -639,13 +772,86 @@ function byRelevance(a, b) {
 
 /** A to Z. Companies sharing a name: active ones first, then by state and age. */
 function byName(a, b) {
+  return byCompany(a.company, b.company);
+}
+
+function byCompany(a, b) {
   return (
-    a.company.name.localeCompare(b.company.name) ||
-    statusRank(a.company.status) - statusRank(b.company.status) ||
-    a.company.state.localeCompare(b.company.state) ||
-    a.company.incorporated.localeCompare(b.company.incorporated) ||
-    a.company.cin.localeCompare(b.company.cin)
+    a.name.localeCompare(b.name) ||
+    statusRank(a.status) - statusRank(b.status) ||
+    a.state.localeCompare(b.state) ||
+    a.incorporated.localeCompare(b.incorporated) ||
+    a.cin.localeCompare(b.cin)
   );
+}
+
+/** Was this name typed in full (see plainText)? Most names are ruled out by their first letter alone. */
+function isSameText(name, typed) {
+  const first = name.charCodeAt(0);
+  const lower = first >= 65 && first <= 90 ? first + 32 : first;
+  const plainStart = (lower >= 97 && lower <= 122) || (lower >= 48 && lower <= 57);
+  if (plainStart && lower !== typed.charCodeAt(0)) return false;
+  return plainText(name) === typed;
+}
+
+const NAME_ORDER = new Intl.Collator('en-IN');
+
+/**
+ * The orders a page of matches can be asked for in, other than best fit first:
+ * name, newest, oldest, capital. Returns a comparison of two companies, or null.
+ * Matches that tie keep the engine's own order.
+ */
+function pageOrder(index, order) {
+  if (order === 'capital') return (a, b) => b.capital - a.capital;
+  const key = order === 'name' ? 'name' : order === 'newest' || order === 'oldest' ? 'incorporated' : null;
+  if (!key) return null;
+  if (!index.places[key]) {
+    const compare = key === 'name' ? NAME_ORDER.compare : (a, b) => a.localeCompare(b);
+    const values = [...new Set(index.companies.map((company) => company[key]))].sort(compare);
+    const placeOf = new Map();
+    let place = 0;
+    values.forEach((value, i) => {
+      if (i && compare(values[i - 1], value) !== 0) place++;
+      placeOf.set(value, place);
+    });
+    index.places[key] = Int32Array.from(index.companies, (company) => placeOf.get(company[key]));
+  }
+  const places = index.places[key];
+  return order === 'newest' ? (a, b) => places[b.id] - places[a.id] : (a, b) => places[a.id] - places[b.id];
+}
+
+/** Keeps the `limit` best items it is offered, without sorting the rest. before(a, b) < 0: a comes first. */
+function keepBest(limit, before) {
+  const heap = []; // the worst item kept is at heap[0]
+  const all = !Number.isFinite(limit);
+  return {
+    offer(item) {
+      if (all) {
+        heap.push(item);
+      } else if (heap.length < limit) {
+        let at = heap.push(item) - 1;
+        while (at > 0) {
+          const parent = (at - 1) >> 1;
+          if (before(heap[parent], heap[at]) >= 0) break;
+          [heap[parent], heap[at]] = [heap[at], heap[parent]];
+          at = parent;
+        }
+      } else if (limit > 0 && before(item, heap[0]) < 0) {
+        heap[0] = item;
+        for (let at = 0; ; ) {
+          const left = 2 * at + 1;
+          const right = left + 1;
+          let worst = at;
+          if (left < limit && before(heap[worst], heap[left]) < 0) worst = left;
+          if (right < limit && before(heap[worst], heap[right]) < 0) worst = right;
+          if (worst === at) break;
+          [heap[worst], heap[at]] = [heap[at], heap[worst]];
+          at = worst;
+        }
+      }
+    },
+    inOrder: () => heap.sort(before),
+  };
 }
 
 /* ------------------------------------------------------------------ hints */
@@ -750,7 +956,7 @@ export const hasTrait = (company, filter) => company[filter.kind] === filter.val
  * nothing. Each comes with the search to run instead, and is offered only if
  * that search finds a company.
  */
-function findSuggestions(index, text, unmatched) {
+function findSuggestions(index, text, unmatched, lean = false) {
   const found = [];
   for (const typed of unmatched) {
     const word = fold(typed).replace(/[^a-z0-9]/g, '');
@@ -766,7 +972,7 @@ function findSuggestions(index, text, unmatched) {
   const queries = new Set();
   for (const { word, typed } of found) {
     const query = text.replace(typed, word);
-    if (read(index, query).mode === 'match') queries.add(query);
+    if (read(index, query, lean).mode === 'match') queries.add(query);
     else if (unmatched.length > 1) queries.add(word); // the other words fit nothing either
     if (queries.size === 3) break;
   }
@@ -776,28 +982,53 @@ function findSuggestions(index, text, unmatched) {
 /* ----------------------------------------------------------------- search */
 
 /** Read the text as a name or a number, and rank the companies that fit. */
-function read(index, text) {
+function read(index, text, lean = false) {
   let parsed = parseQuery(index, text);
   // "U2" or "19": the start of a number, too short to search on yet. Keep showing
   // the full list rather than flashing "no company matches" mid-typing.
   const tooShort = parsed.words.length > 0 && parsed.words.every((word) => word.number && word.upper.length < MIN_NUMBER_LENGTH);
   if (tooShort || (!parsed.words.length && !parsed.squashed)) {
     const asMatch = (company) => ({ company, score: 0, via: 'name', nameRanges: [], formerRanges: [], cinRange: null });
-    index.alphabetical ??= index.companies.map(asMatch).sort(byName).map((match) => match.company);
+    if (lean) {
+      const place = index.alphabetPlace;
+      const before = (a, b) => place[a.id] - place[b.id] || a.id - b.id;
+      return { mode: 'browse', parsed, tooShort, unmatched: [], pool: { items: index.alphabetical, companyOf: (company) => company, before, detail: asMatch } };
+    }
     return { mode: 'browse', parsed, ranked: index.alphabetical.map(asMatch), tooShort, unmatched: [] };
   }
 
-  let { mode, matches: ranked } = rank(index, parsed);
-  if (mode !== 'match') {
+  let found = rank(index, parsed, lean);
+  if (found.mode !== 'match') {
     // Nothing fits the words as typed. Read them more loosely before giving up.
     const looser = parseQuery(index, text, true);
-    const second = rank(index, looser);
+    const second = rank(index, looser, lean);
     if (second.mode === 'match') {
       parsed = looser;
-      ({ mode, matches: ranked } = second);
+      found = second;
     }
   }
+  const { mode, matches: ranked } = found;
   const typed = plainText(text);
+  if (found.detail) {
+    // Ranked the lean way: left unsorted, with what byRelevance() looks at kept as plain numbers.
+    ranked.forEach((match, place) => {
+      match.sameText = isSameText(match.via === 'former' ? match.company.formerName : match.company.name, typed);
+      match.points = Math.round(match.score * 1000);
+      match.place = place;
+    });
+    const alphabet = index.alphabetPlace;
+    const before = (a, b) =>
+      b.points - a.points ||
+      b.sameText - a.sameText ||
+      b.whole - a.whole ||
+      (a.via === 'former') - (b.via === 'former') ||
+      a.extra - b.extra ||
+      a.legalLeft - b.legalLeft ||
+      alphabet[a.company.id] - alphabet[b.company.id] ||
+      a.place - b.place;
+    const detail = (match) => ({ ...found.detail(match), sameText: match.sameText });
+    return { mode, parsed, tooShort, unmatched: [], pool: { items: ranked, companyOf: (match) => match.company, before, detail } };
+  }
   for (const match of ranked) {
     const name = match.via === 'former' ? match.company.formerName : match.company.name;
     match.sameText = plainText(name) === typed;
@@ -823,12 +1054,18 @@ function read(index, text) {
  *
  * A state or status typed into the box comes back in `typedFilters`, and the
  * companies that have it are listed first.
+ *
+ *   page     { limit: 10, order: 'newest' | 'oldest' | 'name' | 'capital' }
+ * A page shows ten matches of what may be a hundred thousand. Give `page` and
+ * only those are worked out in full: `matches` holds the first `limit`, while
+ * `count`, `total` and the filter counts still cover every match.
  */
-export function search(index, query = '', filters = {}) {
+export function search(index, query = '', filters = {}, page = null) {
   const text = clean(query).slice(0, MAX_QUERY_LENGTH);
   const state = filters.state ?? '';
   const statuses = new Set(filters.statuses ?? []);
-  let result = read(index, text);
+  const lean = page !== null;
+  let result = read(index, text, lean);
   let typedFilters = [];
   let nameText = text;
 
@@ -837,10 +1074,43 @@ export function search(index, query = '', filters = {}) {
     if (found.length) {
       typedFilters = found;
       nameText = rest;
-      result = read(index, rest);
+      result = read(index, rest, lean);
     }
   }
+  const { parsed, unmatched, tooShort } = result;
+  // A typed state or status adds nothing when that kind of filter is already switched on.
+  const typedAndFree = typedFilters.filter((filter) => (filter.kind === 'state' ? !state : !statuses.size));
+  const listed = lean
+    ? onePage(index, result, typedFilters, typedAndFree, state, statuses, page)
+    : everyMatch(index, result, typedFilters, typedAndFree, state, statuses);
+  const { mode } = listed;
 
+  return {
+    query: text,
+    nameText, // the search without a typed state or status
+    mode,
+    tooShort,
+    total: listed.total, // companies that fit, before the filters
+    count: listed.count, // companies that fit and pass the filters
+    matches: listed.matches, // those companies, or with `page` only the ones asked for
+    facets: listed.facets,
+    withoutState: listed.withoutState,
+    withoutStatus: listed.withoutStatus,
+    typedCount: listed.typedCount, // how many of `count` have the typed state or status
+    first: listed.first, // the best match's name, and every listed company that shares it
+    respellings: [
+      ...(mode === 'match' || mode === 'across' ? findRespellings(index, parsed, listed.top) : []),
+      ...typedFilters.filter((filter) => !filter.exact).map((filter) => ({ typed: filter.typed, readAs: filter.value })),
+    ],
+    unmatched,
+    matchedWords: mode === 'partial' ? parsed.words.filter((word) => !word.optional && !unmatched.includes(word.typed)).map((word) => word.typed) : [],
+    typedFilters,
+    suggestions: mode === 'none' || mode === 'partial' ? findSuggestions(index, nameText, unmatched, lean) : [],
+  };
+}
+
+/** Every match, in full and in order: the plain way, which the page way below is checked against. */
+function everyMatch(index, result, typedFilters, typedAndFree, state, statuses) {
   let { mode, ranked } = result;
   if (typedFilters.length) {
     const traits = (match) => typedFilters.filter((filter) => hasTrait(match.company, filter)).length;
@@ -852,8 +1122,6 @@ export function search(index, query = '', filters = {}) {
       mode = 'match';
     }
   }
-  const { parsed, unmatched, tooShort } = result;
-  const top = ranked[0];
 
   const inState = (match) => !state || match.company.state === state;
   const inStatus = (match) => !statuses.size || statuses.has(match.company.status);
@@ -866,28 +1134,134 @@ export function search(index, query = '', filters = {}) {
   // "how many would I get if I picked this one instead?"
   const perState = count(ranked.filter(inStatus), 'state');
   const perStatus = count(ranked.filter(inState), 'status');
+  const matches = ranked.filter((match) => inState(match) && inStatus(match));
+  const name = matches[0]?.company.name;
 
   return {
-    query: text,
-    nameText, // the search without a typed state or status
     mode,
-    tooShort,
     total: ranked.length,
-    matches: ranked.filter((match) => inState(match) && inStatus(match)),
+    count: matches.length,
+    matches,
     facets: {
       states: index.states.map((value) => ({ value, count: perState.get(value) ?? 0 })),
       statuses: index.statuses.map((value) => ({ value, count: perStatus.get(value) ?? 0 })),
     },
     withoutState: ranked.filter(inStatus).length,
     withoutStatus: ranked.filter(inState).length,
-    respellings: [
-      ...(mode === 'match' || mode === 'across' ? findRespellings(index, parsed, top) : []),
-      ...typedFilters.filter((filter) => !filter.exact).map((filter) => ({ typed: filter.typed, readAs: filter.value })),
-    ],
-    unmatched,
-    matchedWords: mode === 'partial' ? parsed.words.filter((word) => !word.optional && !unmatched.includes(word.typed)).map((word) => word.typed) : [],
-    typedFilters,
-    suggestions: mode === 'none' || mode === 'partial' ? findSuggestions(index, nameText, unmatched) : [],
+    typedCount: matches.filter((match) => typedAndFree.every((filter) => hasTrait(match.company, filter))).length,
+    first: matches.length
+      ? {
+          name,
+          sharedBy: index.nameCounts.get(name) ?? 1,
+          items: matches.filter((match) => match.company.name === name).map(({ company }) => ({ company })),
+        }
+      : null,
+    top: ranked[0],
+  };
+}
+
+/**
+ * The same answer as everyMatch(), for a page that shows only `page.limit`
+ * matches (in `page.order`, if it names one). Every match is still counted, but
+ * in one pass over plain numbers, and only the matches shown are worked out in
+ * full. tests/page.test.js checks that the two ways agree.
+ */
+function onePage(index, result, typedFilters, typedAndFree, state, statuses, page) {
+  const limit = Number.isFinite(page.limit) ? Math.max(0, Math.floor(page.limit)) : Infinity;
+  let { mode } = result;
+  const { items, companyOf, before, detail } = result.pool ?? {
+    items: result.ranked.map((match, place) => ({ match, place })), // ranked the full way: already in order
+    companyOf: (item) => item.match.company,
+    before: (a, b) => a.place - b.place,
+    detail: (item) => item.match,
+  };
+
+  const traits = (company) => {
+    let count = 0;
+    for (const filter of typedFilters) if (hasTrait(company, filter)) count++;
+    return count;
+  };
+  let most = -1; // only a state or status was typed: list the companies that have it
+  if (typedFilters.length && mode === 'browse') {
+    most = 0;
+    for (const item of items) most = Math.max(most, traits(companyOf(item)));
+    mode = 'match';
+  }
+  const overall = typedFilters.length ? (a, b) => traits(companyOf(b)) - traits(companyOf(a)) || before(a, b) : before;
+  const sortBy = pageOrder(index, page.order);
+  const shown = sortBy ? (a, b) => sortBy(companyOf(a), companyOf(b)) || overall(a, b) : overall;
+
+  const stateAt = index.states.indexOf(state);
+  const inState = (company) => !state || (stateAt >= 0 ? company.stateAt === stateAt : company.state === state);
+  const wanted = new Uint8Array(index.statuses.length);
+  for (const status of statuses) if (index.statuses.includes(status)) wanted[index.statuses.indexOf(status)] = 1;
+  const inStatus = (company) => !statuses.size || (company.statusAt >= 0 ? wanted[company.statusAt] === 1 : statuses.has(company.status));
+  const hasTyped = (company) => {
+    for (const filter of typedAndFree) if (!hasTrait(company, filter)) return false;
+    return true;
+  };
+
+  const perState = new Int32Array(index.states.length);
+  const perStatus = new Int32Array(index.statuses.length);
+  const filtered = state !== '' || statuses.size > 0;
+  const keep = keepBest(limit, shown);
+  let total = 0;
+  let count = 0;
+  let withoutState = 0;
+  let withoutStatus = 0;
+  let typedCount = 0;
+  let top = null; // the best match of all
+  let first = null; // the best match that passes the filters
+  for (const item of items) {
+    const company = companyOf(item);
+    if (most >= 0 && traits(company) !== most) continue;
+    total++;
+    if (filtered && (top === null || overall(item, top) < 0)) top = item;
+    const stateFits = inState(company);
+    const statusFits = inStatus(company);
+    // Each filter's counts ignore that filter itself.
+    if (statusFits) {
+      withoutState++;
+      if (company.stateAt >= 0) perState[company.stateAt]++;
+    }
+    if (stateFits) {
+      withoutStatus++;
+      if (company.statusAt >= 0) perStatus[company.statusAt]++;
+    }
+    if (!stateFits || !statusFits) continue;
+    count++;
+    if (hasTyped(company)) typedCount++;
+    if (first === null || overall(item, first) < 0) first = item;
+    keep.offer(item);
+  }
+  if (!filtered) top = first;
+
+  let sameName = null;
+  if (first !== null) {
+    const { name } = companyOf(first);
+    const sharedBy = index.nameCounts.get(name) ?? 1;
+    let same = [first];
+    if (sharedBy > 1) {
+      const fits = (company) => company.name === name && (most < 0 || traits(company) === most) && inState(company) && inStatus(company);
+      same = items.filter((item) => fits(companyOf(item))).sort(overall);
+    }
+    sameName = { name, sharedBy, items: same.map((item) => ({ company: companyOf(item) })) };
+  }
+
+  return {
+    mode,
+    total,
+    count,
+    matches: keep.inOrder().map(detail),
+    facets: {
+      states: index.states.map((value, at) => ({ value, count: perState[at] })),
+      statuses: index.statuses.map((value, at) => ({ value, count: perStatus[at] })),
+    },
+    withoutState,
+    withoutStatus,
+    typedCount,
+    first: sameName,
+    top: top === null ? undefined : detail(top),
   };
 }
 

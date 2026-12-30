@@ -7,7 +7,7 @@
 
 import { glyph, industryIcon } from './icons.js';
 import { parseCsv } from './csv.js';
-import { buildIndex, search, groupByName, hasTrait, MAX_QUERY_LENGTH, CIN_SHAPE } from './search.js';
+import { buildIndex, search, MAX_QUERY_LENGTH, CIN_SHAPE } from './search.js';
 import { formatDate, formatCapital, formatRupees, shorten, listWithAnd, explainCin, STATUS_MEANINGS } from './format.js';
 
 const DATA_URL = 'data/companies.csv';
@@ -130,7 +130,9 @@ const jump = (changes) => update(changes, { remember: true });
 
 function render() {
   const scope = view.savedOnly ? buildIndex(rawRows.filter(row => saved.has(row.company_number))) : index;
-  const result = search(scope, view.query, {state: view.state, statuses: [...view.statuses]});
+  // Only the rows on this page are worked out in full; the counts still cover every match.
+  const order = view.sort === 'default' ? (view.query.trim() ? 'relevance' : 'newest') : view.sort;
+  const result = search(scope, view.query, {state: view.state, statuses: [...view.statuses]}, {limit: view.page * PAGE_SIZE, order});
   const sort = byId('sort');
   sort.options[0].disabled = !result.query;
   sort.options[0].hidden = !result.query;
@@ -201,7 +203,7 @@ function buildStatusHelp() {
 
 /** With one company left there is room to explain its number and its status. */
 function renderAbout(result) {
-  const only = result.matches.length === 1 && !noRealMatch(result) ? result.matches[0].company : null;
+  const only = result.count === 1 && !noRealMatch(result) ? result.matches[0].company : null;
   const parts = only ? explainCin(only.cin, index.stateCodes) : [];
   dom.about.hidden = !parts.length;
   if (!parts.length) return;
@@ -236,7 +238,7 @@ function renderFilters(result) {
 }
 
 function renderSummary(result) {
-  const count = noRealMatch(result) ? 0 : result.matches.length;
+  const count = noRealMatch(result) ? 0 : result.count;
   dom.summary.textContent = count + (view.savedOnly ? ' saved ' : ' ') + (count === 1 ? 'company' : 'companies');
 }
 
@@ -249,10 +251,10 @@ function renderNotes(result) {
   if (view.savedOnly) notes.push(el('p', {class:'note'}, 'Saved in this browser. ',
     actionButton('Show all companies', () => jump({savedOnly:false}))));
   if (result.query && !noRealMatch(result)) {
-    const first = groupByName(result.matches, index)[0];
+    const first = result.first;
     if (first?.sharedBy > 1) notes.push(comparison(first));
   }
-  const found = result.matches.length > 0;
+  const found = result.count > 0;
 
   if (found && result.respellings.length) {
     const parts = result.respellings.map((item, i) => [
@@ -280,8 +282,8 @@ function typedFilterNote(result) {
   const typed = result.typedFilters.filter((filter) => (filter.kind === 'state' ? !view.state : !view.statuses.size));
   if (!typed.length) return null; // nothing typed, or the filter itself is already on
   const which = typed.map(({ kind, value }) => (kind === 'state' ? `in ${value}` : `with status ${value}`)).join(' ');
-  const n = result.matches.filter((match) => typed.every((filter) => hasTrait(match.company, filter))).length;
-  const total = result.matches.length;
+  const n = result.typedCount;
+  const total = result.count;
   if (!n) return el('p', { class: 'note' }, total === 1 ? `It is not ${which}.` : `None of them is ${which}.`);
   if (n === total) return el('p', { class: 'note' }, `${n === 1 ? 'It is' : 'All of them are'} ${which}.`);
 
@@ -298,13 +300,13 @@ function typedFilterNote(result) {
 }
 
 function renderList(result) {
-  const rows = orderResults(result.matches);
-  view.page = Math.max(1, Math.min(view.page, Math.ceil(rows.length / PAGE_SIZE)));
+  const rows = result.matches; // already in the chosen order, up to the end of this page
+  view.page = Math.max(1, Math.min(view.page, Math.ceil(result.count / PAGE_SIZE)));
   const start = (view.page - 1) * PAGE_SIZE;
   const visible = rows.slice(start, start + PAGE_SIZE);
   dom.table.hidden = !visible.length;
   dom.list.replaceChildren(...visible.map(renderRecord));
-  setPageButtons(rows.length);
+  setPageButtons(result.count);
 
   // Either there is nothing to show, or what is shown is only similar: say what to do.
   const similar = result.mode === 'partial' && visible.length > 0;
@@ -321,7 +323,7 @@ function renderList(result) {
   }
   dom.similar.hidden = !similar;
   if (similar) {
-    const n = result.matches.length;
+    const n = result.count;
     dom.similar.textContent = `${n === 1 ? '1 similar company matches' : `${n} similar companies match`} only ${listWithAnd(result.matchedWords.map((word) => `“${shorten(word, 30)}”`))}`;
   }
 }
@@ -466,17 +468,6 @@ function nothingFound(result, similar) {
 }
 
 /* ----------------------------------------------------------------- events */
-
-/** Apply the selected sort to individual records. The engine's rank breaks ties. */
-function orderResults(matches) {
-  const compare = {
-    name: (a, b) => a.name.localeCompare(b.name, 'en-IN'),
-    newest: (a, b) => b.incorporated.localeCompare(a.incorporated),
-    oldest: (a, b) => a.incorporated.localeCompare(b.incorporated),
-    capital: (a, b) => b.capital - a.capital,
-  }[byId('sort').value];
-  return compare ? [...matches].sort((a, b) => compare(a.company, b.company)) : matches;
-}
 
 const savedKey = 'filesure-demo-saved-v1';
 const modal = byId('dialog');
