@@ -49,7 +49,7 @@ function showProblem() {
 }
 
 try {
-  await import('./app.js?v=filesure-2');
+  await import('./app.js?v=filesure-3');
   memory.tried = false;
 } catch (error) {
   console.error(error);

@@ -27,6 +27,7 @@ The redesigned page retains the CSV, search engine, ranking rules, automatic hin
 | `Everline Foods` | A former name finds the company under the name it has today |
 | `U26441RJ1988PLC100137` | A company number finds exactly one company |
 | `u26441 rj 1988 plc 100187` | Lower case, spaces and one wrong digit still find it, marked as a close match |
+| `U26442RK1989PLC100187` | Four characters wrong in a full number, and it is still the closest one |
 | `CIN: U26441RJ1988PLC100137` | A number pasted together with its label is still read as a number |
 | `Aar0han Logistics` | A digit hit instead of a letter is read as a spelling mistake, not as a company number |
 | `Manthan Logistics Private Limited` | Five different companies share this exact name; the page explains how to tell them apart |
@@ -83,7 +84,7 @@ src/app.js      render…()       ranked companies → the page
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
 | `src/format.js` | How values are shown: dates, rupees in lakh and crore, what a status or a company number means |
-| `tests/` | 68 tests, most of them against the real list |
+| `tests/` | 70 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
 | `scripts/scale-check.js` | Makes up a list of any size (10,000, a million) and times the searches a person would type |
 
@@ -140,7 +141,7 @@ What this does not fix:
 
 ## How it was checked
 
-**Tests.** `node --test` runs 68 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
+**Tests.** `node --test` runs 70 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
 
 **Do the tests notice a broken rule?** 42 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 42 are now caught.
 
@@ -190,6 +191,7 @@ These came out of the checks above, not out of reading the code.
 | A name typed without spaces and with one typo had the right company in the top five only 18% of the time, and a full name without spaces only 31% even when spelt right | Misspelling every name after taking its spaces out | The step that cut a word in two now cuts it into any number of known words and allows for typos: 100% for both |
 | Just after an update, the page could stay on "Loading…" for ever: the browser had kept the old page for its 10 minutes and paired it with new code | Checking the live page after publishing, and reading the browser console when it did not load | A small starter file notices, fetches fresh copies once, and shows a message if that fails |
 | `CIN: U26441RJ1988PLC100137`, pasted with its label, was announced as "no company matches", with the right company listed underneath as merely similar. `Aar0han Logistics` (a zero for the o) went the same way, because any word with a digit was taken for a piece of a company number | A last check of the page against the brief, one requirement at a time, typing what a person would paste | The label is dropped before the number is read. A word that is mostly letters and appears in no company number is read as a misspelt word |
+| A company number with three characters wrong (`U26442RJ1989PLC100187`) was announced as "No company matches": only two wrong characters were forgiven, however long the number. With three wrong, the right company was found for 94 of the 600 | Typing numbers with mistakes into the live page, then searching every number with 21 kinds of mistake | Wrong characters are forgiven one more at a time while nothing is found, about one in every five typed and four at most: 600 of 600 with three wrong. The no-match screen also says what to do when the search looks like a number |
 | The first tests comparing a search with and without the lookup tables passed even when same-sounding words were left out of a shortlist | Breaking the tables on purpose, one way at a time | A search that matches by sound alone (`aaghrro` for Agro) was added to those tests |
 | This README said every rule had a test. Most did not | Breaking the rules one at a time and seeing which breaks no test noticed | A test for each of them |
 

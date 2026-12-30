@@ -21,6 +21,8 @@ const NUMBER_WORD_WEIGHT = 4;
 const MAX_JOINED_TYPOS = 2;
 // Fewer characters than this is not enough of a company number to search on.
 const MIN_NUMBER_LENGTH = 3;
+// The most wrong characters forgiven in a company number, however long it is.
+const MAX_NUMBER_TYPOS = 4;
 
 // When a word could come from either name, the current name is preferred.
 const FORMER_NAME_FACTOR = 0.95;
@@ -437,10 +439,17 @@ function matchNumber(index, squashed) {
     exact.set(company.id, { score, range: [at, at + squashed.length] });
   }
   if (!exact.size && squashed.length >= 6) {
-    const allowed = squashed.length >= 15 ? 2 : 1;
-    for (const company of lookup ? only(lookup.numbersNear(squashed, allowed)) : companies) {
-      const found = findApprox(squashed, company.cin, allowed);
-      if (found) near.set(company.id, { score: 0.6 - 0.1 * found.distance, range: [found.start, found.end] });
+    // Start strict, and forgive one more wrong character at a time only while
+    // nothing is found: about one in every five typed (two from 9 characters,
+    // three from 14, four from 19). So a full 21-character number is still found
+    // with four characters wrong, and only the closest numbers are listed.
+    const first = squashed.length >= 15 ? 2 : 1;
+    const most = Math.max(first, Math.min(MAX_NUMBER_TYPOS, Math.floor((squashed.length + 1) / 5)));
+    for (let allowed = first; allowed <= most && !near.size; allowed++) {
+      for (const company of lookup ? only(lookup.numbersNear(squashed, allowed)) : companies) {
+        const found = findApprox(squashed, company.cin, allowed);
+        if (found) near.set(company.id, { score: 0.6 - 0.1 * found.distance, range: [found.start, found.end] });
+      }
     }
   }
   return { exact, near };

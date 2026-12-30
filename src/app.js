@@ -437,6 +437,8 @@ function nothingFound(result, similar) {
     ].filter(Boolean);
   }
 
+  // Several digits and no match: most likely a company number with too many characters wrong.
+  const numberLike = (result.query.match(/\d/g) ?? []).length >= 4;
   const hiddenSimilar = result.total; // similar companies that the filters leave out
   const filtered = view.state !== '' || view.statuses.size > 0;
   return [
@@ -445,6 +447,7 @@ function nothingFound(result, similar) {
       'ul',
       { class: 'steps' },
       didYouMean && el('li', {}, didYouMean, '?'),
+      numberLike && el('li', {}, 'If this is a company number, check each character, or type only the six digits at the end.'),
       el('li', {}, 'Check the spelling, or type only the most unusual word of the name.'),
       el('li', {}, 'If the company was renamed, try the name it had before.'),
       el('li', {}, 'Search by company number (CIN), for example ', sample(), '.'),

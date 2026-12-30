@@ -477,3 +477,22 @@ test('rule: a word found in both names is credited to the current one', () => {
   assert.deepEqual(match.nameRanges, [[0, 6], [7, 12]]);
   assert.deepEqual(match.formerRanges, [[7, 13]]);
 });
+
+test('a company number with three or four wrong characters is still found, and listed as a close match', () => {
+  const right = 'U26441RJ1988PLC100137';
+  for (const typed of ['U26442RJ1989PLC100187', 'U26442RK1989PLC100187', 'u26442 rk 1989 plc 100187', 'CIN: X26442RK1989PLC10013']) {
+    const result = search(index, typed);
+    assert.equal(result.mode, 'near-number', typed);
+    assert.equal(result.matches[0].company.cin, right, typed);
+  }
+  // Five wrong is no longer clearly that number.
+  assert.equal(search(index, 'U26442RK1989PLD100187').matches.length, 0);
+});
+
+test('a piece of a company number is forgiven fewer wrong characters than a whole one', () => {
+  const right = 'U26441RJ1988PLC100137';
+  assert.equal(search(index, 'u26441rk1989').matches[0].company.cin, right); // 12 typed, 2 wrong
+  assert.equal(search(index, 'PLC100187').matches[0].company.cin, right); // 9 typed, 1 wrong
+  assert.equal(search(index, '100187').matches[0].company.cin, right); // 6 typed, 1 wrong
+  assert.equal(search(index, '108187').mode, 'none'); // 6 typed, 2 wrong: too little left to go on
+});
