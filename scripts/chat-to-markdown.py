@@ -53,6 +53,9 @@ WITHHELD = {
     "toolu_018itj8nf4NQ178EqsV2qncd": "It searched the export for personal details and for names from my other chats, so it spells them out.",
     "toolu_0168yxihBFHcxiCcSRrEsvbH": "It searched the export for personal details and for names from my other chats, so it spells them out.",
     "toolu_01F9XXaTCRyjmWcDNkpaizzN": "It lists the folders of my other work.",
+    "toolu_01HrBcjb4iqSKmZC6TaWwJGs": "It lists my Codex chats, one of which is about other work.",
+    "toolu_01KEnD4NsVwPNarcAY2D19XY": "Its output names the key files of my other projects.",
+    "toolu_01AykiFRtTU6Dv3hqR6M7QFK": "Its output names the key files of my other projects.",
 }
 TITLE = "Claude Code session: building the company search"
 ABOUT = "This is the whole conversation in which this project was built"
@@ -230,6 +233,12 @@ def convert(source, private_texts):
                 out.append(f"<details><summary>Output of <code>{name}</code>{note}</summary>\n\n{fenced(body or '(no text output)')}\n</details>\n")
             continue
 
+        if record.get("isCompactSummary"):
+            # A long session outgrows what Claude can hold at once. The app then hands Claude a summary
+            # of the earlier part. Nobody typed it, and everything it summarises is above, in full.
+            speaker("Claude")
+            out.append("*[The app gave Claude a summary of the conversation so far, to continue from. Not typed by the person; the conversation itself is above in full.]*\n")
+            continue
         body, _ = text_of(content)
         body = strip_reminders(body)
         if not body:

@@ -227,11 +227,13 @@ Needs Node 20 or newer for the tests. The page itself needs nothing installed.
 
 ## AI use
 
-The original search project was built with Claude Code (desktop app) in two conversations. Codex subsequently integrated the FileSure interface, bookmarks, sorting and detail view. Both original conversations are in `ai-chats/`.
+Two AI tools were used, in four conversations. All four are in `ai-chats/`:
 
-- [`claude-code-session.md`](ai-chats/claude-code-session.md): building the page, from the first prompt to the published site.
-- [`claude-code-session-2.md`](ai-chats/claude-code-session-2.md): checking the finished page against the brief on the last day, which found and fixed two search bugs.
+- [`codex-session-1.md`](ai-chats/codex-session-1.md): Codex (the ChatGPT desktop app's coding agent). A first version of the page, published on ChatGPT Sites. Its look is the one this page now has.
+- [`claude-code-session.md`](ai-chats/claude-code-session.md): Claude Code. Building this repository's search and page, from the first prompt to the published site.
+- [`claude-code-session-2.md`](ai-chats/claude-code-session-2.md): Claude Code, on the last day. Checking the page against the brief (two search bugs found and fixed), making the search scale, and fixing a company-number bug found on the live page.
+- [`codex-session-2.md`](ai-chats/codex-session-2.md): Codex, on the last day. Preparing for the video, and bringing the FileSure look, bookmarks, sorting and the detail view into this repository.
 
-Each file has every message typed in full, Claude's replies, its progress notes in the short form the app keeps, and the files written and commands run.
+Each file has every message typed in full, the AI's replies, and the files written and commands run. Claude's progress notes are in the short form its app keeps; Codex's private reasoning is not included, because its session file holds it only in encrypted form.
 
-Claude Code stores a session as raw JSON, so the Markdown is produced from that file by [`scripts/chat-to-markdown.py`](scripts/chat-to-markdown.py), which copies records out in order and rewords nothing. The raw file itself is not in the repository because it also holds private notes and account details from outside this project. The script leaves those out and says so in each place.
+Both tools store a session as raw JSON, so the Markdown is produced from those files by [`scripts/chat-to-markdown.py`](scripts/chat-to-markdown.py) and [`scripts/codex-to-markdown.py`](scripts/codex-to-markdown.py), which copy records out in order and reword nothing. The raw file itself is not in the repository because it also holds private notes and account details from outside this project. The script leaves those out and says so in each place.
