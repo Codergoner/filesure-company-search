@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Company search</title>
+    <title>Company search | FileSure demo</title>
     <meta
       name="description"
       content="Find an Indian company by its name, a former name or its company number (CIN), even with a spelling mistake."
     />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f3f2fa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1b1c36" media="(prefers-color-scheme: dark)" />
-    <!-- Only this site's own scripts and data, plus the two web fonts, may load. -->
+    <meta name="theme-color" content="#f7effb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191720" media="(prefers-color-scheme: dark)" />
+    <!-- All assets are local. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'"
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Company search" />
@@ -24,148 +24,116 @@
     />
     <meta property="og:image" content="https://codergoner.github.io/filesure-company-search/docs/laptop.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235a34c9'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
-    />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="assets/mark.png" />
+    <link rel="preload" as="font" type="font/woff2" href="assets/geist.woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=filesure-2" />
     <!-- Start fetching the list and the code together, not one after the other. -->
     <link rel="preload" href="data/companies.csv" as="fetch" crossorigin="anonymous" />
-    <link rel="modulepreload" href="src/app.js" />
+    <link rel="modulepreload" href="src/app.js?v=filesure-2" />
     <link rel="modulepreload" href="src/search.js" />
     <link rel="modulepreload" href="src/text.js" />
     <link rel="modulepreload" href="src/csv.js" />
     <link rel="modulepreload" href="src/format.js" />
   </head>
-  <body>
-    <a class="skip-link" href="#results">Skip to results</a>
-
-    <header class="masthead">
-      <div class="wrap">
-        <h1>Company search</h1>
-        <p class="lede">
-          Find a company by its name, a former name or its company number (CIN). Close spellings are fine.
-        </p>
-      </div>
-    </header>
-
-    <div class="searchbar" role="search">
-      <div class="wrap">
-        <label class="visually-hidden" for="query">Search companies</label>
-        <div class="field">
-          <svg class="field-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
-            <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <input
-            id="query"
-            name="q"
-            type="search"
-            inputmode="search"
-            enterkeyhint="search"
-            placeholder="Company name, former name or CIN"
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-            maxlength="120"
-            aria-describedby="query-hint"
-          />
-          <button id="clear" class="field-clear" type="button" hidden>Clear</button>
-          <span class="field-key" aria-hidden="true">Press <kbd>/</kbd></span>
-        </div>
-        <p id="query-hint" class="field-hint" hidden></p>
-      </div>
+<body>
+  <a href="#query" class="skip">Skip to search</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./" aria-label="FileSure company search home"><img src="assets/filesure.png" width="142" height="21" alt="FileSure"></a>
+      <span class="demo">Demo data</span>
+      <nav aria-label="Company tools">
+        <button id="tips" type="button"><span data-icon="help"></span><span>Search tips</span></button>
+        <span class="divider"></span>
+        <button id="saved" type="button" aria-pressed="false"><span data-icon="bookmark"></span><span>Saved<span class="wide"> companies</span></span><span id="saved-count" hidden></span></button>
+      </nav>
     </div>
-
-    <section class="filters" aria-label="Filters">
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="art"></div>
       <div class="wrap">
-        <p id="examples" class="examples">
-          Try a misspelt name like
-          <button type="button" class="text-button" data-query="blupeak tradng">blupeak tradng</button>, an old name like
-          <button type="button" class="text-button" data-query="Everline Foods">Everline Foods</button>, or a number like
-          <button type="button" class="text-button is-code" data-query="U26441RJ1988PLC100137">U26441RJ1988PLC100137</button>.
-        </p>
-      </div>
-      <div class="wrap filters-row">
-        <label class="select">
-          <span class="filter-label">State</span>
-          <select id="state" disabled>
-            <option value="">All states</option>
-          </select>
-        </label>
-        <fieldset class="chips" aria-label="Status">
-          <legend class="filter-label">
-            Status
-            <button
-              id="status-help-button"
-              class="help"
-              type="button"
-              aria-label="What do the statuses mean?"
-              aria-expanded="false"
-              aria-controls="status-help"
-            >
-              ?
-            </button>
-          </legend>
-          <div id="statuses" class="chips-list"></div>
-        </fieldset>
-        <button id="clear-filters" class="text-button" type="button" hidden>Clear filters</button>
-      </div>
-      <div class="wrap">
-        <dl id="status-help" class="status-help" hidden></dl>
+        <h1 id="title">Company search</h1>
+        <form role="search" id="search">
+          <label class="sr" for="query">Company name, former name or CIN</label>
+          <span data-icon="search"></span>
+          <input type="search" name="q" id="query" maxlength="120" autocapitalize="off" aria-describedby="query-hint" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search by company name, former name or CIN">
+          <button id="clear" type="button" aria-label="Clear search" hidden><span data-icon="x"></span></button>
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <div class="examples" id="examples"><span>Try</span>
+          <button data-query="Bluepeak Infra">Bluepeak Infra</button>
+          <button data-query="Everline Foods">Everline Foods</button>
+          <button data-query="U63241UP2023PTC100000">U63241UP2023PTC100000</button>
+        </div>
       </div>
     </section>
-
-    <main id="results" class="wrap results" tabindex="-1">
-      <p id="summary" class="summary" role="status" aria-live="polite">Loading the company list…</p>
-      <div id="notes" class="notes"></div>
-      <div id="empty" class="panel" hidden></div>
-      <h2 id="similar" class="similar" hidden></h2>
-      <div id="columns" class="columns" aria-hidden="true" hidden>
-        <span>State</span>
-        <span>Incorporated</span>
-        <span>Status</span>
-        <span>Paid-up capital</span>
-        <span>Company number (CIN)</span>
+    <section class="wrap directory" id="results" aria-labelledby="summary" tabindex="-1">
+      <div class="toolbar" id="toolbar">
+        <div class="total"><h2 id="summary" role="status" aria-live="polite">Companies</h2>
+          <button id="clear-filters" class="link" hidden>Clear filters</button></div>
+        <div class="filters">
+          <label class="control"><span data-icon="map"></span>
+            <select id="state" disabled aria-label="Filter by state"><option value="">All states</option></select>
+            <span data-icon="down"></span>
+          </label>
+          <div class="status-wrap">
+            <button id="status-toggle" class="control" aria-controls="status-panel" aria-expanded="false" type="button">
+              <span data-icon="activity"></span><span id="status-label">All statuses</span><span data-icon="down"></span>
+            </button>
+            <div id="status-panel" hidden>
+              <div class="panel-title">Status
+                <button id="status-help-button" type="button" aria-label="What do the statuses mean?" aria-expanded="false" aria-controls="status-help" data-icon="help"></button>
+                <button id="reset-status" type="button" class="text-button">Reset</button>
+              </div>
+              <div role="group" aria-label="Company statuses" id="statuses"></div>
+              <dl id="status-help" class="status-help" hidden></dl>
+              <button id="done" class="primary" type="button">Done</button>
+            </div>
+          </div>
+          <div class="sort-wrap">
+            <label class="control sort"><span data-icon="sort"></span>
+              <select id="sort" aria-label="Sort companies">
+                <option value="relevance">Relevance</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="name">Name A–Z</option>
+                <option value="capital">Highest capital</option>
+              </select>
+              <span data-icon="down"></span>
+            </label>
+          </div>
+        </div>
       </div>
-      <ol id="list" class="groups" aria-label="Companies">
-        <li class="placeholder" aria-hidden="true"></li>
-        <li class="placeholder" aria-hidden="true"></li>
-        <li class="placeholder" aria-hidden="true"></li>
-        <li class="placeholder" aria-hidden="true"></li>
-      </ol>
+      <p id="query-hint" hidden></p>
+      <div id="notes" class="notes"></div>
+      <div id="empty" hidden></div>
+      <h2 id="similar" hidden></h2>
+      <div id="table" hidden>
+        <table aria-label="Company results">
+          <thead><tr><th>Company name</th><th>State</th><th>Status</th><th>Incorporated</th><th>Paid-up capital</th><th><span class="sr">Save</span></th></tr></thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+      <div id="pagination"></div>
       <section id="about" class="about" aria-labelledby="about-title" hidden>
         <h2 id="about-title">What the company number says</h2>
         <dl id="about-number" class="number-parts"></dl>
         <p id="about-status"></p>
       </section>
-      <p id="announce" class="visually-hidden" role="status"></p>
-      <div id="more" class="more" hidden>
-        <button id="more-button" class="button" type="button">Show more</button>
-        <span id="more-count" class="more-count"></span>
-      </div>
-      <noscript>
-        <p class="panel">This search runs in your browser and needs JavaScript. Turn it on and reload the page.</p>
-      </noscript>
-    </main>
+      <p id="announce" class="sr" role="status"></p>
 
-    <footer class="footer">
-      <div class="wrap">
-        <p>
-          A take-home project for FileSure by Chetan Reddy. The 600 companies in this list are made up.
-          <a href="data/companies.csv" download="companies.csv">Download the list (CSV)</a>
-          <a href="https://github.com/Codergoner/filesure-company-search">Source code</a>
-        </p>
-      </div>
-    </footer>
-
-    <script type="module" src="src/boot.js"></script>
-  </body>
+      <noscript>Please enable JavaScript to search the company directory.</noscript>
+    </section>
+  </main>
+  <footer class="wrap">This demo uses 600 fictional Indian companies. The records are for testing only.<br>
+    <a class="link" href="data/companies.csv" download="companies.csv">Download the list (CSV)</a>
+    <a class="link" href="https://github.com/Codergoner/filesure-company-search">Source code</a>
+  </footer>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <button id="close" aria-label="Close dialog"><span data-icon="x"></span></button>
+    <div id="contents"></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="src/boot.js?v=filesure-2"></script>
+</body>
 </html>

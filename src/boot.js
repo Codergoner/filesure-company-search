@@ -43,11 +43,13 @@ function showProblem() {
   button.textContent = 'Reload the page';
   button.addEventListener('click', refreshAndReload);
   document.getElementById('summary').textContent = 'The page did not start properly';
-  document.getElementById('list').replaceChildren(button);
+  const errorPanel = document.getElementById('empty');
+  errorPanel.hidden = false;
+  errorPanel.replaceChildren(button);
 }
 
 try {
-  await import('./app.js');
+  await import('./app.js?v=filesure-2');
   memory.tried = false;
 } catch (error) {
   console.error(error);

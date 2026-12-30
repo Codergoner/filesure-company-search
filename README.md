@@ -2,11 +2,20 @@
 
 A search page over 600 made-up Indian companies that finds the right one even when the name is typed wrong, typed the old way, or only the company number is known. Built as the take-home project for FileSure.
 
-**Live page:** https://codergoner.github.io/filesure-company-search/
+**GitHub Pages deployment:** https://codergoner.github.io/filesure-company-search/
 
 | Laptop | Phone |
 | --- | --- |
 | ![Search results on a laptop](docs/laptop.jpg) | ![Search results on a phone](docs/phone.jpg) |
+
+## FileSure interface
+
+The redesigned page retains the CSV, search engine, ranking rules, automatic hints and shared-name comparisons. It uses the FileSure wordmark, a Mumbai skyline, industry icons and a locally hosted Geist font. The wordmark and favicon belong to [FileSure](https://www.filesure.in/). See the [Geist licence](assets/Geist-LICENSE.txt).
+
+- Click a company to view all its details. Each company has its own row and CIN. When names repeat, open the company details to find its namesakes.
+- Bookmark a record to find it in **Saved companies**. Only the CIN is stored in this browser. If browser storage is unavailable, bookmarks last for this visit.
+- Open **All statuses** to select several statuses and see live counts. The question mark explains the status labels.
+- Browsing shows ten companies per page, newest first. Typing restores relevance ranking. The sort menu also offers incorporation date and capital. The URL preserves the selected page and filters.
 
 ## Try these
 
@@ -20,8 +29,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 | `u26441 rj 1988 plc 100187` | Lower case, spaces and one wrong digit still find it, marked as a close match |
 | `CIN: U26441RJ1988PLC100137` | A number pasted together with its label is still read as a number |
 | `Aar0han Logistics` | A digit hit instead of a letter is read as a spelling mistake, not as a company number |
-| `Manthan Logistics Private Limited` | Five different companies share this exact name; they are listed together, with a line saying what tells them apart |
-| `bluepeak trading` | Two companies with one name in one state: the shared state steps back, the dates that differ stand out |
+| `Manthan Logistics Private Limited` | Five different companies share this exact name; the page explains how to tell them apart |
+| `bluepeak trading` | Two companies with one name in one state: compare the incorporation dates |
 | `The Bluepeak Trading Co.` | Words that are not part of the name are ignored |
 | `bluepeak trading west bengal`, `manthan logistics MH` | A state typed with the name, in full, by code or misspelt: its companies are listed first, with one click to show only those |
 | `Reliance Foods` | No company matches, and the page says so first; companies that only share the word Foods are listed below as similar |
@@ -31,17 +40,17 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 ## What it does
 
 - **Finds companies by name, former name or company number (CIN)**, with spelling mistakes, missing or extra spaces, typos included (`blue peak`, `bluepaktrading`), short legal forms (`Pvt. Ltd.`, `(P) Ltd`, `(I)`), filler such as `The`, `M/s` or `Co.`, any letter case, and results while still typing.
-- **Tells similar companies apart.** 308 of the 600 companies share their exact name with at least one other company. The page prints each name once and lists every company registered under it below, with state, incorporation date, status, paid-up capital and CIN in fixed columns. Under the name, one line says what actually differs ("Both are in West Bengal: go by the incorporation date"), and any fact the companies have in common is toned down so the eye lands on the ones that differ. If a search or a filter shows only some of the companies with a name, the page says so ("1 of the 5 companies with this name") and offers the rest.
+- **Tells similar companies apart.** 308 of the 600 companies share their exact name with at least one other company. Each result shows its own CIN. A note explains how to distinguish records sharing the top matching name, and offers to reveal the rest when filters hide some. On narrow screens, open a record to check its full date or paid-up capital.
 - **Filters by state and status.** Each choice shows how many matches it would give, so a filter never leads to a surprise empty page.
 - **Understands a state or status typed with the name** (`bluepeak trading west bengal`, `kaveriya active`). Those companies move to the top and the rest stay below, so a wrong guess hides nothing.
 - **Says clearly when nothing matches** and what to do: a suggested spelling (offered only if it leads to a company), a company-number example, a reminder about former names. An unknown brand with a common word, such as `Reliance Foods`, is a "no match" too: similar companies are shown, but under that heading. If the filters are what is hiding the matches, it says how many each filter is hiding and offers to drop it.
-- **Explains the register's own terms.** A "?" next to Status says what Amalgamated, Strike Off and the others mean in plain words. When a search comes down to one company, its number is explained part by part (not listed, industry code, state, year, private or public, registration number). A test checks that explanation against the record of every company in the list.
+- **Explains the register's own terms.** A "?" in the status menu says what Amalgamated, Strike Off and the others mean in plain words. When a search comes down to one company, its number is explained part by part (not listed, industry code, state, year, private or public, registration number). A test checks that explanation against the record of every company in the list.
 - **The list itself can be downloaded** as a CSV file from the foot of the page.
-- **Handles odd input:** nothing typed (the full list, A to Z), punctuation only, one or two digits, 120+ characters, pasted HTML. None of these breaks the layout or the search.
+- **Handles odd input:** nothing typed (all companies, newest first), punctuation only, one or two digits, 120+ characters, pasted HTML. None of these breaks the layout or the search.
 - A search can be shared: the address bar and the tab title always hold the current search and filters. Clicking a filter, an example or a suggestion can be undone with the Back button; typing is not recorded letter by letter.
-- Works with a keyboard (`/` jumps to the search box, and the box says so; `Esc` clears it) and with a screen reader (result counts and copied numbers are announced; every fact has a label).
-- Follows the device's light or dark setting. On a laptop the column headings stay in view while scrolling, and a company number is shown in its six parts (`U15116 WB 1993 PTC 101096`) while still copying as one string.
-- Loads fast and locked down: the list and the code are fetched in parallel, the page barely moves as it fills in (layout shift 0.005 on a phone-sized screen; under 0.1 counts as good), and a content security policy allows only this site's own files and its two web fonts.
+- Works with a keyboard (`/` jumps to the search box; `Esc` clears it) and with a screen reader (result counts and copied numbers are announced; every fact has a label).
+- Follows the device's light or dark setting. On a laptop the column headings stay in view while scrolling, and the CIN copies as one string.
+- The browser loads the list and code in parallel. The content security policy restricts scripts, styles and fonts to this site.
 
 ## How it works
 
@@ -57,9 +66,9 @@ src/search.js   buildIndex()    rows  → index (words, how rare each is, how it
         ▼
 src/search.js   search()        index + what was typed + filters → ranked matches, counts, hints
         ▼
-src/search.js   groupByName()   matches → one group per registered name
+src/search.js   groupByName()   matches → shared-name comparison hints
         ▼
-src/app.js      render…()       groups → the page
+src/app.js      render…()       ranked companies → the page
 ```
 
 | File | What it is for |
@@ -67,6 +76,7 @@ src/app.js      render…()       groups → the page
 | `index.html`, `styles.css` | The page and how it looks |
 | `src/boot.js` | Starts the page. If the browser has mixed files from before and after an update, it fetches fresh copies once, and says so if that does not help |
 | `src/app.js` | Runs the page. Keeps what was typed and which filters are on, calls `search()` on every change, draws the result, keeps the address bar in step |
+| `src/icons.js` | Industry badges and interface icons |
 | `src/search.js` | The search engine. Knows nothing about the page, so it runs in tests as it is |
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
@@ -120,7 +130,7 @@ A search takes under 1 millisecond, so it runs on every keystroke with no delay.
 
 **Typed states.** For each of the 281 companies that share their name with a company in another state, name plus state was searched: the right state is first every time.
 
-**In the browser.** Ten searches, covering every kind of result, were run at 11 screen widths from 320 to 1440 px. At none of them is the page wider than the screen. The check was first proved able to fail, by putting an old width bug back. Light and dark were both looked at, and the browser console stays clean.
+**In the browser.** The redesigned interface was checked with ten searches at 16 widths from 320 to 1440 px. The checks covered shared-name comparisons, spelling hints, status selection, browser history, bookmarks, CIN explanations, sorting and filter recovery.
 
 ## Problems found while building, and how
 
@@ -149,8 +159,8 @@ These came out of the checks above, not out of reading the code.
 - **No framework, no build.** 600 rows and one page do not need React or a bundler. Plain modules load directly, the repository is the site, and anyone can read the whole thing in one sitting.
 - **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. This is the part that would change for the real register: with millions of companies the same reading and ranking rules would run on a server behind a proper index (trigram or a search engine), and the browser would only draw the results.
 - **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 990 lines, with comments.
-- **Group by name instead of a flat list.** With more than half the companies sharing a name, a flat list is the same line repeated. Grouping turns "which of these five is mine?" into reading down one column.
-- **Left out on purpose:** a detail page per company (the row already shows every field in the list), sorting options, and accounts or saved searches.
+- **One row per CIN.** A separate row keeps each bookmark and copy action next to the correct company. The comparison hint highlights differences between namesakes.
+- **Browser storage.** Saved companies stay on the current device. There are no accounts or cloud synchronisation.
 
 ## Run it
 
@@ -172,7 +182,7 @@ Needs Node 20 or newer for the tests. The page itself needs nothing installed.
 
 ## AI use
 
-This project was built with Claude Code (desktop app), in two conversations. Both are in `ai-chats/`:
+The original search project was built with Claude Code (desktop app) in two conversations. Codex subsequently integrated the FileSure interface, bookmarks, sorting and detail view. Both original conversations are in `ai-chats/`.
 
 - [`claude-code-session.md`](ai-chats/claude-code-session.md): building the page, from the first prompt to the published site.
 - [`claude-code-session-2.md`](ai-chats/claude-code-session-2.md): checking the finished page against the brief on the last day, which found and fixed two search bugs.
