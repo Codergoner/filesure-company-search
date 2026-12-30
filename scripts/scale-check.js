@@ -10,6 +10,10 @@
 // register's does. Then the searches a person would type are timed: the name, the
 // name misspelt, the name without spaces, the old name, the company number whole,
 // in part and with a wrong character, and a search that matches nothing.
+//
+// Each search is timed the way the page runs it: asking for one page of ten
+// matches. Last come the searches that fit most of the list ("limited", a single
+// letter), timed that way and also asking for every match in full.
 
 import { performance } from 'node:perf_hooks';
 import { buildIndex, search } from '../src/search.js';
@@ -104,6 +108,9 @@ function median(values) {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
+const PAGE = { limit: 10 }; // what the page asks for
+const BROAD = ['limited', 'private limited', 'p'];
+
 function time(index, rows, samples) {
   const random = randomFrom(99);
   const timings = new Map();
@@ -112,7 +119,7 @@ function time(index, rows, samples) {
     for (const [kind, query] of Object.entries(searches)) {
       if (!query) continue;
       const start = performance.now();
-      search(index, query);
+      search(index, query, {}, PAGE);
       const took = performance.now() - start;
       if (!timings.has(kind)) timings.set(kind, []);
       timings.get(kind).push(took);
@@ -148,6 +155,17 @@ function report(size, withScan) {
     const without = slow?.get(kind); // the few searches timed without the tables may not include every kind
     console.log(slow ? `${line}${(without ? ms(median(without)) : '-').padStart(10)}` : line);
   }
+
+  const timed = (query, page) =>
+    median(
+      [1, 2, 3, 4, 5].map(() => {
+        const begin = performance.now();
+        search(index, query, {}, page);
+        return performance.now() - begin;
+      }),
+    );
+  console.log(`  ${'fits most of the list'.padEnd(28)}${'one page'.padStart(8)}${'in full'.padStart(8)}`);
+  for (const query of BROAD) console.log(`  ${JSON.stringify(query).padEnd(28)}${ms(timed(query, PAGE))}${ms(timed(query, null))}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

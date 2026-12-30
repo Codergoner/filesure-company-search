@@ -66,9 +66,7 @@ src/csv.js      parseCsv()      text  → rows
 src/search.js   buildIndex()    rows  → index (words, how rare each is, how it sounds, shared names)
 src/lookup.js   buildLookup()         + lookup tables (which words and companies are worth checking)
         ▼
-src/search.js   search()        index + what was typed + filters → ranked matches, counts, hints
-        ▼
-src/search.js   groupByName()   matches → shared-name comparison hints
+src/search.js   search()        index + what was typed + filters + which page → that page of ranked matches, counts, hints
         ▼
 src/app.js      render…()       ranked companies → the page
 ```
@@ -84,9 +82,9 @@ src/app.js      render…()       ranked companies → the page
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
 | `src/format.js` | How values are shown: dates, rupees in lakh and crore, what a status or a company number means |
-| `tests/` | 70 tests, most of them against the real list |
+| `tests/` | 73 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
-| `scripts/scale-check.js` | Makes up a list of any size (10,000, a million) and times the searches a person would type |
+| `scripts/scale-check.js` | Makes up a list of any size (10,000, a million) and times the searches a person would type, the way the page runs them |
 
 ## How a search is read
 
@@ -118,30 +116,44 @@ The page ships 600 companies, but a search no longer walks the list. `buildIndex
 
 **The tables never decide what matches.** Each one returns a shortlist that always contains every right answer, and the same rules as before are run on the shortlist. With the tables switched off (`buildIndex(rows, { indexed: false })`) every search gives the same result, only slower. That is checked three ways: three tests run thousands of searches both ways, on the real list and on a made-up list of 3,000 companies, and compare the results in every detail; 31,734 recorded searches came out identical before and after the change; and the tables were broken on purpose in 13 ways, of which the tests catch all 9 that change a result (the other 4 only make a search slower).
 
-`node --expose-gc scripts/scale-check.js` makes up lists of any size, with one new brand for every ten companies so the vocabulary grows too, and times the searches a person would type. Typical time per search, in milliseconds, on a laptop:
+`node --expose-gc scripts/scale-check.js` makes up lists of any size, with one new brand for every ten companies so the vocabulary grows too, and times the searches a person would type, each run the way the page runs it (asking for one page of ten matches). Typical time per search, in milliseconds, on a laptop:
 
 | Search | 600 | 100,000 before | 100,000 now | 1,000,000 without tables | 1,000,000 now |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Full name | 0.03 | 38 | 0.03 | 482 | 0.06 |
-| One word misspelt | 0.08 | 32 | 0.7 | 399 | 2.3 |
-| Name typed without spaces | 0.24 | 63 | 4.2 | 1,016 | 14 |
-| Old name | 0.03 | 38 | 0.02 | not timed | 0.03 |
+| Full name | 0.02 | 38 | 0.02 | 482 | 0.04 |
+| One word misspelt | 0.07 | 32 | 0.6 | 399 | 2.2 |
+| Name typed without spaces | 0.24 | 63 | 3.8 | 1,016 | 15 |
+| Old name | 0.02 | 38 | 0.02 | not timed | 0.03 |
 | Company number | 0.01 | 15 | 0.03 | 232 | 0.2 |
 | Part of a number | 0.01 | 18 | 0.09 | 255 | 1.1 |
-| Number with one wrong digit | 0.03 | 600 | 1.2 | 6,459 | 14 |
-| Nothing matches | 0.19 | 76 | 2.6 | 856 | 8.3 |
+| Number with one wrong digit | 0.03 | 600 | 1.2 | 6,459 | 13 |
+| Nothing matches | 0.22 | 76 | 2.5 | 856 | 8.0 |
 
-Building the index takes 0.25 seconds and about 100 MB for 100,000 companies, and 3 seconds and about 1 GB for a million.
+Building the index takes 0.3 seconds and about 110 MB for 100,000 companies, and 4.3 seconds and about 1.1 GB for a million.
+
+### Searches that fit most of the list
+
+The tables shorten the list of companies to weigh. They do not help when most of the list fits: `limited` is in every name, and a single letter starts thousands of words. Those searches used to build, mark up and sort every match, although the page shows ten.
+
+So the page now asks for what it shows: `search(index, query, filters, { limit, order })`. Every match is still ranked and counted, but in one pass over plain numbers, and only the matches on the page are worked out in full (which letters to mark, which name they came from). Sorting by name, date or capital happens in the engine for the same reason. Typical time, in milliseconds:
+
+| Search | 600 in full | 600 one page | 100,000 in full | 100,000 one page | 1,000,000 in full | 1,000,000 one page |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `limited` | 0.7 | 0.15 | 187 | 20 | 3,139 | 307 |
+| `private limited` | 0.5 | 0.19 | 154 | 18 | 2,311 | 283 |
+| `p` | 0.5 | 0.19 | 151 | 24 | 2,394 | 322 |
+
+**A page never changes the answer.** Without `page`, `search()` returns every match as before. `tests/page.test.js` runs searches both ways, across filters, sort orders and page sizes, on the real list and on a made-up list of 5,000 companies, and requires the page to be the start of the full list with the same counts. When this was built, 11,136 searches were also run through the engine as it was before and after, and every result was the same.
 
 What this does not fix:
 
-- **A search that matches nearly everything costs as much as everything.** `limited` on 100,000 companies takes 180 ms, because all 100,000 results are built and sorted. A real service would return the first page and a count.
+- **A search that fits most of the list is faster, but it does not stop early.** Every match is still looked at once, so the time still grows with the number of matches: about 0.3 seconds for `limited` among a million companies. Stopping after the first page would need each word's companies kept in ranked order ahead of time, which is not built here.
 - **A million companies do not belong in a browser tab.** The 1 GB index is a server's job. `search.js` and `lookup.js` have no page code in them, so the same two files run on a server as they are; the page would then ask it for each search instead of searching locally. That server is not built here: this page has 600 companies and is faster without one.
 - **The made-up lists follow this list's naming pattern.** A real register has messier names, so these timings are a floor, not a promise.
 
 ## How it was checked
 
-**Tests.** `node --test` runs 70 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
+**Tests.** `node --test` runs 73 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
 
 **Do the tests notice a broken rule?** 42 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 42 are now caught.
 
