@@ -876,6 +876,8 @@ mark {
   color: var(--violet);
   font-weight: 600;
   text-underline-offset: 0.18em;
+  display: inline-block; /* the two links keep a gap between them, and wrap whole */
+  margin-right: 1rem;
 }
 
 /* ---------- small phones: status filters in one row you can swipe sideways,

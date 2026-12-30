@@ -18,6 +18,8 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 | `Everline Foods` | A former name finds the company under the name it has today |
 | `U26441RJ1988PLC100137` | A company number finds exactly one company |
 | `u26441 rj 1988 plc 100187` | Lower case, spaces and one wrong digit still find it, marked as a close match |
+| `CIN: U26441RJ1988PLC100137` | A number pasted together with its label is still read as a number |
+| `Aar0han Logistics` | A digit hit instead of a letter is read as a spelling mistake, not as a company number |
 | `Manthan Logistics Private Limited` | Five different companies share this exact name; they are listed together, with a line saying what tells them apart |
 | `bluepeak trading` | Two companies with one name in one state: the shared state steps back, the dates that differ stand out |
 | `The Bluepeak Trading Co.` | Words that are not part of the name are ignored |
@@ -34,6 +36,7 @@ A search page over 600 made-up Indian companies that finds the right one even wh
 - **Understands a state or status typed with the name** (`bluepeak trading west bengal`, `kaveriya active`). Those companies move to the top and the rest stay below, so a wrong guess hides nothing.
 - **Says clearly when nothing matches** and what to do: a suggested spelling (offered only if it leads to a company), a company-number example, a reminder about former names. An unknown brand with a common word, such as `Reliance Foods`, is a "no match" too: similar companies are shown, but under that heading. If the filters are what is hiding the matches, it says how many each filter is hiding and offers to drop it.
 - **Explains the register's own terms.** A "?" next to Status says what Amalgamated, Strike Off and the others mean in plain words. When a search comes down to one company, its number is explained part by part (not listed, industry code, state, year, private or public, registration number). A test checks that explanation against the record of every company in the list.
+- **The list itself can be downloaded** as a CSV file from the foot of the page.
 - **Handles odd input:** nothing typed (the full list, A to Z), punctuation only, one or two digits, 120+ characters, pasted HTML. None of these breaks the layout or the search.
 - A search can be shared: the address bar and the tab title always hold the current search and filters. Clicking a filter, an example or a suggestion can be undone with the Back button; typing is not recorded letter by letter.
 - Works with a keyboard (`/` jumps to the search box, and the box says so; `Esc` clears it) and with a screen reader (result counts and copied numbers are announced; every fact has a label).
@@ -68,7 +71,7 @@ src/app.js      render…()       groups → the page
 | `src/text.js` | Word helpers: splitting into words, typo distance, the "sounds like" key |
 | `src/csv.js` | A small CSV reader |
 | `src/format.js` | How values are shown: dates, rupees in lakh and crore, what a status or a company number means |
-| `tests/` | 62 tests, most of them against the real list |
+| `tests/` | 64 tests, most of them against the real list |
 | `scripts/typo-check.js` | Misspells every company's name on purpose and measures how often the search still finds it |
 
 ## How a search is read
@@ -89,7 +92,7 @@ Typo tolerance only starts when a word is not found as typed. A correctly spelt 
 
 ## How it was checked
 
-**Tests.** `node --test` runs 62 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
+**Tests.** `node --test` runs 64 tests, most against the real list: exact names, typos, former names, company numbers, shared names, typed states, filters, no-match cases and odd input. Each ranking rule also has a test on a list of two to four companies, small enough to check by eye.
 
 **Do the tests notice a broken rule?** 42 rules in the search were broken on purpose, one at a time, and the tests run each time. An earlier round of this caught only 4 of 12, which is why the ranking-rule tests exist. All 42 are now caught.
 
@@ -138,13 +141,14 @@ These came out of the checks above, not out of reading the code.
 | `Reliance Foods` was announced as "49 companies partly match" | Searching for well-known names that are not in the list | "No company matches" comes first, similar companies below |
 | A name typed without spaces and with one typo had the right company in the top five only 18% of the time, and a full name without spaces only 31% even when spelt right | Misspelling every name after taking its spaces out | The step that cut a word in two now cuts it into any number of known words and allows for typos: 100% for both |
 | Just after an update, the page could stay on "Loading…" for ever: the browser had kept the old page for its 10 minutes and paired it with new code | Checking the live page after publishing, and reading the browser console when it did not load | A small starter file notices, fetches fresh copies once, and shows a message if that fails |
+| `CIN: U26441RJ1988PLC100137`, pasted with its label, was announced as "no company matches", with the right company listed underneath as merely similar. `Aar0han Logistics` (a zero for the o) went the same way, because any word with a digit was taken for a piece of a company number | A last check of the page against the brief, one requirement at a time, typing what a person would paste | The label is dropped before the number is read. A word that is mostly letters and appears in no company number is read as a misspelt word |
 | This README said every rule had a test. Most did not | Breaking the rules one at a time and seeing which breaks no test noticed | A test for each of them |
 
 ## Decisions
 
 - **No framework, no build.** 600 rows and one page do not need React or a bundler. Plain modules load directly, the repository is the site, and anyone can read the whole thing in one sitting.
 - **Search in the browser.** The list is 61 KB. Searching it locally is instant and needs no server to run or pay for. This is the part that would change for the real register: with millions of companies the same reading and ranking rules would run on a server behind a proper index (trigram or a search engine), and the browser would only draw the results.
-- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 970 lines, with comments.
+- **Own matching code instead of a fuzzy-search library.** The interesting cases here are specific: legal words that should not count, former names, twins, transliteration, company numbers. A general library scores a string against a string; it does not know that `Limited` means nothing and `1993` is part of a CIN. The engine and its word helpers are about 990 lines, with comments.
 - **Group by name instead of a flat list.** With more than half the companies sharing a name, a flat list is the same line repeated. Grouping turns "which of these five is mine?" into reading down one column.
 - **Left out on purpose:** a detail page per company (the row already shows every field in the list), sorting options, and accounts or saved searches.
 

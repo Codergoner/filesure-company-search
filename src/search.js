@@ -212,10 +212,11 @@ function joinSplitWords(tokens, words) {
 }
 
 /** Cut words typed without spaces: "bluepeaktrading", "BluepakInfraPvtLtd". */
-function splitJoinedWords(tokens, words) {
+function splitJoinedWords(tokens, index) {
+  const { words } = index;
   return tokens.flatMap((token) => {
     const word = token.norm;
-    if (hasDigit(word) || word.length < 6 || startsAnyWord(word, words)) return token;
+    if (isNumberWord(index, word) || word.length < 6 || startsAnyWord(word, words)) return token;
     const cut = cutIntoKnownWords(word, words);
     if (!cut) return token;
     const typed = token.typed.length === word.length ? token.typed : word;
@@ -266,14 +267,32 @@ function typosInPiece(piece, words) {
   return fewest;
 }
 
+// A label in front of a company number: "CIN: U26441…", "CIN No. U26441…", "Company number U26441…".
+const NUMBER_LABEL = /^\s*(?:cin|company\s+(?:number|no))\b\.?(?:\s*(?:number|no)\b\.?)?\s*[:#-]?\s*(?=.*\d)/i;
+
+/**
+ * Is this typed word a piece of a company number, or a name with a digit hit by
+ * mistake? "U26441", "100137" and "WB1993" are numbers. "Aar0han" is mostly
+ * letters and is in no company number, so it is read as a misspelt word.
+ */
+function isNumberWord(index, word) {
+  if (!hasDigit(word)) return false;
+  const digits = word.replace(/\D/g, '').length;
+  if (digits * 2 >= word.length) return true;
+  const upper = word.toUpperCase();
+  return index.companies.some((company) => company.cin.includes(upper));
+}
+
 function parseQuery(index, text, loose = false) {
-  const withoutPrefix = text.replace(/^\s*m\/s\.?\s+/i, ''); // "M/s Bluepeak Trading"
+  const withoutPrefix = text
+    .replace(/^\s*m\/s\.?\s+/i, '') // "M/s Bluepeak Trading"
+    .replace(NUMBER_LABEL, '');
   const rawTokens = tokenize(withoutPrefix)
     .slice(0, MAX_WORDS)
     .map((token) => ({ norm: token.norm, typed: withoutPrefix.slice(token.start, token.end) }));
 
   let tokens = joinSplitWords(rawTokens, index.words);
-  tokens = splitJoinedWords(tokens, index.words);
+  tokens = splitJoinedWords(tokens, index);
 
   // "The Bluepeak Trading Co." is a search for Bluepeak Trading.
   const meaningful = tokens.filter((token) => !NOISE_WORDS.has(token.norm) || startsAnyWord(token.norm, index.words));
@@ -284,7 +303,7 @@ function parseQuery(index, text, loose = false) {
   for (const token of tokens) {
     if (seen.has(token.norm)) continue;
     seen.add(token.norm);
-    if (hasDigit(token.norm)) {
+    if (isNumberWord(index, token.norm)) {
       words.push({ ...token, number: true, upper: token.norm.toUpperCase(), weight: NUMBER_WORD_WEIGHT });
       continue;
     }

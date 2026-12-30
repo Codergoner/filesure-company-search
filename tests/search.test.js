@@ -175,6 +175,30 @@ test('a company number in lower case, with spaces or dashes, still works', () =>
   }
 });
 
+test('a company number pasted with its label still finds the company', () => {
+  // Found by checking against the brief: "CIN: U26441…" was announced as "no company matches".
+  const labelled = ['CIN: U26441RJ1988PLC100137', 'cin U26441RJ1988PLC100137', 'CIN No. u26441 rj 1988 plc 100137', 'Company number U26441RJ1988PLC100137', 'CIN-100137'];
+  for (const typed of labelled) {
+    const result = search(index, typed);
+    assert.equal(result.mode, 'match', typed);
+    assert.equal(result.matches.length, 1, typed);
+    assert.equal(result.matches[0].company.cin, 'U26441RJ1988PLC100137', typed);
+  }
+  assert.equal(search(index, 'CIN: U26441RJ1988PLC100187').mode, 'near-number', 'a wrong digit after the label is still a close match');
+  assert.equal(search(index, 'cin').mode, 'none', 'the label on its own is not a search');
+});
+
+test('a digit typed for a letter is a spelling mistake, not a company number', () => {
+  const result = search(index, 'Aar0han Logistics');
+  assert.equal(result.mode, 'match');
+  assert.deepEqual(names(result), ['Aarohan Logistics Private Limited', 'Aarohan Logistics India Private Limited']);
+  assert.deepEqual(result.respellings, [{ typed: 'Aar0han', readAs: 'Aarohan' }]);
+  assert.equal(topName('Blupeak Trad1ng'), 'Bluepeak Trading Private Limited');
+  // Pieces of a real number keep working, even the ones that are mostly letters.
+  assert.equal(search(index, 'RJ1988PLC').matches.some((match) => match.company.cin === 'U26441RJ1988PLC100137'), true);
+  assert.equal(search(index, 'PLC1').mode, 'match');
+});
+
 test('part of a company number narrows the list', () => {
   assert.equal(search(index, 'U26441').matches[0].company.cin, 'U26441RJ1988PLC100137');
   assert.equal(search(index, '100137').matches[0].company.cin, 'U26441RJ1988PLC100137');
