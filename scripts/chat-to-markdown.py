@@ -50,6 +50,9 @@ WITHHELD = {
     "toolu_012XEraQ8kqhiXMnEz6RMoq9": "It searched my other chats, and the result quotes one about my other job applications.",
     "toolu_01VXm6aQVhfCT8dqb9Sxba1J": "It lists my other chats, which are about other things.",
     "toolu_01AcnmWxWp1gEd2FzY5MMRnT": "It lists what I typed in my other chats, which are about other things.",
+    "toolu_018itj8nf4NQ178EqsV2qncd": "It searched the export for personal details and for names from my other chats, so it spells them out.",
+    "toolu_0168yxihBFHcxiCcSRrEsvbH": "It searched the export for personal details and for names from my other chats, so it spells them out.",
+    "toolu_01F9XXaTCRyjmWcDNkpaizzN": "It lists the folders of my other work.",
 }
 TITLE = "Claude Code session: building the company search"
 ABOUT = "This is the whole conversation in which this project was built"
